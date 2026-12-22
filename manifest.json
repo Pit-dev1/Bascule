@@ -3,6 +3,7 @@
   "short_name": "Bascule",
   "start_url": "./index.html",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#F0EEE9",
   "theme_color": "#0E3B66",
   "icons": [

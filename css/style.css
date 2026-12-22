@@ -27,6 +27,22 @@
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
+/* Comme une vraie appli : on peut faire défiler, mais ni pincer ni double-taper pour zoomer
+   (complété par app.js pour l'iPhone) */
+html, body, body * { touch-action: pan-x pan-y; }
+/* Téléphone couché : page « Remets ton téléphone droit ». La hauteur max exclut tablettes et ordinateurs.
+   Même condition dans app.js (PAYSAGE). */
+.ecran-couche { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .ecran-couche {
+    position: fixed; inset: 0; z-index: 100; touch-action: none;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 20px max(24px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+    background: linear-gradient(135deg, var(--logo), var(--logo-fonce)); color: #fff; text-align: center;
+  }
+  .ecran-couche b { font-size: 1.3rem; }
+  .ecran-couche span { max-width: 380px; color: var(--sur-fonce); }
+}
 /* pendant le glisser-retour, l'écran qui glisse ne doit pas élargir la page */
 html.glisse-retour, html.glisse-retour body { overflow-x: clip; }  /* clip (et pas hidden) : l’en-tête reste collé en haut */
 body {
@@ -444,7 +460,7 @@ details.carte summary { cursor: pointer; }
 .ticket-ligne input[type=checkbox] { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--principal); }
 .ticket-texte { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ticket-texte > span { font-size: .8rem; font-family: ui-monospace, Menlo, monospace; color: var(--doux); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ticket-texte select { margin: 0; padding: 6px 8px; font-size: .9rem; }
+.ticket-texte select { margin: 0; padding: 6px 8px; font-size: 16px; } /* sous 16px, l'iPhone zoome sur le champ */
 .ticket-prix { flex: none; font-weight: 600; font-size: .9rem; }
 .ticket-brut { white-space: pre-wrap; font-size: .75rem; max-height: 300px; overflow: auto; }
 .ticket-note { padding: 6px 0; align-items: center; }

@@ -87,7 +87,9 @@
   // et l'appli remonte en haut si on la quitte plus de 15 min (autre appli, veille).
   const Defil = { pos: {}, page: null, verrou: false, quitteA: 0 };
   const OUBLI_ONGLET = 10 * 60e3, OUBLI_APPLI = 15 * 60e3;
-  window.addEventListener("scroll", () => { if (Defil.page && !Defil.verrou) Defil.pos[Defil.page] = { y: window.scrollY, t: Date.now() }; }, { passive: true });
+  // téléphone couché (même condition que .ecran-couche dans style.css)
+  const PAYSAGE = window.matchMedia("(orientation: landscape) and (max-height: 500px) and (pointer: coarse)");
+  window.addEventListener("scroll", () => { if (Defil.page && !Defil.verrou && !PAYSAGE.matches) Defil.pos[Defil.page] = { y: window.scrollY, t: Date.now() }; }, { passive: true });
   // Remet la page à la hauteur y, en réessayant tant que le contenu (chargé après coup) n'est pas assez haut
   function restaurerDefil(y) {
     Defil.verrou = true;
@@ -104,6 +106,18 @@
     if (document.visibilityState === "hidden") { Defil.quitteA = Date.now(); return; }
     if (Defil.quitteA && Date.now() - Defil.quitteA > OUBLI_APPLI) { Defil.pos = {}; window.scrollTo(0, 0); }
   });
+
+  // Téléphone couché puis redressé : on revient à la même hauteur dans la page
+  PAYSAGE.addEventListener("change", () => {
+    const memo = Defil.pos[Defil.page];
+    if (!PAYSAGE.matches && memo) restaurerDefil(memo.y);
+  });
+
+  // ---------------- Pas de zoom ----------------
+  // L'iPhone peut ignorer user-scalable=no : on annule aussi le pincement lui-même.
+  // (le double-tap est coupé par touch-action dans style.css)
+  ["gesturestart", "gesturechange"].forEach((nom) => document.addEventListener(nom, (e) => e.preventDefault(), { passive: false }));
+  document.addEventListener("touchmove", (e) => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
 
   // ---------------- Navigation ----------------
   // 4 onglets en bas (+ le bouton « + » au centre). Chaque page (le #… de l'adresse)
