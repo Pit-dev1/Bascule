@@ -98,6 +98,12 @@
   }
 
   // ---------------- Open Food Facts ----------------
+  // Fiches fausses sur Open Food Facts : valeurs pour 100 g relevées sur l'étiquette du paquet,
+  // par code-barres. Elles remplacent celles de la fiche au scan comme à la recherche.
+  const CORRECTIONS_OFF = {
+    // Galettes de riz complet U 130 g : la fiche donne pour 100 g les valeurs d'une galette de 7,6 g
+    "3256229266582": { kcal100: 393, prot100: 7.9, gluc100: 80, lip100: 3 },
+  };
   function depuisOFF(p) {
     const n = p.nutriments || {};
     let kcal = n["energy-kcal_100g"];
@@ -115,6 +121,7 @@
       source: "off", code: String(p.code), cle: "off:" + p.code, nom,
       kcal100: Math.round(kcal), prot100: arrondi(n.proteins_100g), gluc100: arrondi(n.carbohydrates_100g), lip100: arrondi(n.fat_100g),
       portion_g: sq > 0 && sq < 2000 ? sq : 100, portion_label: sq > 0 ? (p.serving_size ? "1 portion (" + p.serving_size + ")" : "1 portion") : "100 g",
+      ...CORRECTIONS_OFF[String(p.code)],
     };
   }
   async function produitParCode(code) {
