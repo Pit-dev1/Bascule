@@ -336,10 +336,11 @@
   // ================================================================
   //  AJOUT D'UN ALIMENT
   // ================================================================
+  let ongletAjout = "recents";   // onglet retenu (Récents / Favoris / Mes plats)
   async function ouvrirAjout(repas) {
     window.EcranRepas.vue = "ajout";
     const { ecran, esc } = A();
-    let onglet = "recents", favoris = [], recents = [];
+    let onglet = ongletAjout, favoris = [], recents = [], plats = null;
     window.scrollTo(0, 0);
     ecran.innerHTML = `
       <div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Retour</button>
@@ -385,12 +386,34 @@
     const vueOnglets = () => {
       const onglets = `<div class="segment" style="margin-bottom:10px">
         <button data-onglet-l="recents" class="${onglet === "recents" ? "actif" : ""}">${I("history", 18)} Récents</button>
-        <button data-onglet-l="favoris" class="${onglet === "favoris" ? "actif" : ""}">${I("star", 18)} Favoris</button></div>`;
+        <button data-onglet-l="favoris" class="${onglet === "favoris" ? "actif" : ""}">${I("star", 18)} Favoris</button>
+        <button data-onglet-l="plats" class="${onglet === "plats" ? "actif" : ""}">${I("chef-hat", 18)} Mes plats</button></div>`;
+      const brancherOnglets = () => A().$$("[data-onglet-l]").forEach((b) => (b.onclick = () => { onglet = ongletAjout = b.dataset.ongletL; vueOnglets(); }));
+      if (onglet === "plats") return vuePlats(onglets, brancherOnglets);
       const items = onglet === "recents" ? recents : favoris.map((f) => ({ ...f, unite: uniteDe(f) }));
       montrer(items, onglet === "recents" ? "Les aliments que tu ajoutes apparaîtront ici." : "Touche « Ajouter aux favoris » sur un aliment pour l'ajouter à tes favoris.");
       zone().insertAdjacentHTML("afterbegin", onglets);
-      A().$$("[data-onglet-l]").forEach((b) => (b.onclick = () => { onglet = b.dataset.ongletL; vueOnglets(); }));
+      brancherOnglets();
     };
+    // ---- Mes plats : plats cuisinés pour plusieurs repas ----
+    async function vuePlats(onglets, brancherOnglets) {
+      const P = window.EcranPlats;
+      zone().innerHTML = onglets + `<p class="doux centre">Chargement de tes plats…</p>`;
+      brancherOnglets();
+      let erreur = null;
+      if (!plats) { try { plats = await P.lister(); } catch (e) { erreur = e; } }
+      if (onglet !== "plats" || !zone()) return;
+      const creer = `<button class="bouton petit" id="btn-plat-nouveau" style="margin-bottom:10px">${I("plus", 18)} Créer un plat maison</button>`;
+      zone().innerHTML = onglets + creer + (erreur
+        ? `<div class="alerte">Les plats maison ne sont pas encore activés dans la base.<br><span class="doux">${esc(erreur.message)}</span></div>`
+        : plats.length ? plats.map((pl, k) => `<button class="resultat" data-plat="${k}">
+            <span style="flex:1;text-align:left">${esc(pl.nom)}<br><span class="doux">${esc(P.resume(pl))}</span></span><span aria-hidden="true">›</span></button>`).join("")
+        : `<p class="doux centre">Tu cuisines un plat pour plusieurs repas ? Crée-le une fois avec ses ingrédients, puis note simplement le poids mis dans l'assiette à chaque repas.</p>`);
+      brancherOnglets();
+      const repasAct = repasChoisi();
+      $("#btn-plat-nouveau").onclick = () => { arreterScan(); P.editer(null, () => { plats = null; ongletAjout = "plats"; ouvrirAjout(repasAct); }); };
+      A().$$("[data-plat]").forEach((b) => (b.onclick = () => choisir(P.commeAliment(plats[Number(b.dataset.plat)]))));
+    }
     let minuteur;
     $("#q").oninput = () => {
       clearTimeout(minuteur);
@@ -431,7 +454,7 @@
         <div class="carte">
           <h3>${esc(al.nom)}</h3>
           <div class="doux">Pour ${label100} : <b>${kcalFmt(al.kcal100)} kcal</b> · Protéines ${dec(al.prot100)} g · Glucides ${dec(al.gluc100)} g · Lipides ${dec(al.lip100)} g</div>
-          <div class="doux" style="font-size:.75rem;margin-top:4px">${al.source === "off" ? "Open Food Facts (ODbL)" : "Anses, table Ciqual 2025"}</div>
+          <div class="doux" style="font-size:.75rem;margin-top:4px">${al.source === "maison" ? "Plat maison" + (al.plat ? " : " + esc(window.EcranPlats.resume(al.plat)) : "") : al.source === "off" ? "Open Food Facts (ODbL)" : "Anses, table Ciqual 2025"}</div>
         </div>
         <div class="carte">
           <label>Quantité</label>
@@ -445,7 +468,8 @@
           <label>Repas</label>
           <select id="repas-fiche">${REPAS.map((r) => `<option value="${r.id}" ${r.id === rep ? "selected" : ""}>${r.nom}</option>`).join("")}</select>
           <button class="bouton" id="ajouter">Ajouter</button>
-          <button class="bouton secondaire" id="fav">${estFavori(al.cle) ? I("star-plein", 18) + " Retirer des favoris" : I("star", 18) + " Ajouter aux favoris"}</button>
+          ${al.source === "maison" && !al.plat ? "" : al.source === "maison" ? `<button class="bouton secondaire" id="modif-plat">${I("pencil", 18)} Modifier le plat</button>`
+            : `<button class="bouton secondaire" id="fav">${estFavori(al.cle) ? I("star-plein", 18) + " Retirer des favoris" : I("star", 18) + " Ajouter aux favoris"}</button>`}
         </div>`;
       const arr = (x) => Math.round(x * 100) / 100;
       // le champ affiche la quantité dans l'unité choisie ; g reste en grammes (ou ml)
@@ -465,7 +489,8 @@
       A().$$("[data-g]").forEach((b) => (b.onclick = () => { g = Math.round(Number(b.dataset.g)); montrerQte(); maj(); }));
       montrerQte(); maj();
       $("#retour").onclick = () => ouvrirAjout(rep);
-      $("#fav").onclick = async () => {
+      if (al.plat) $("#modif-plat").onclick = () => window.EcranPlats.editer(al.plat, () => { ongletAjout = "plats"; ouvrirAjout(rep); });
+      if ($("#fav")) $("#fav").onclick = async () => {
         const f = { cle: al.cle, unite: al.unite || null, source: al.source, code: al.code, nom: al.nom, kcal100: al.kcal100, prot100: al.prot100, gluc100: al.gluc100, lip100: al.lip100, portion_g: al.portion_g, portion_label: al.portion_label };
         try {
           if (estFavori(al.cle)) { await A().DB.supprimerFavori(al.cle); favoris = favoris.filter((x) => x.cle !== al.cle); $("#fav").innerHTML = I("star", 18) + " Ajouter aux favoris"; }
@@ -576,5 +601,5 @@
     // ouvrir le journal d'un jour précis (depuis l'analyse de la semaine)
   function ouvrirJour(date) { dateJour = date; yJour = null; if (location.hash === "#repas") afficher(); else location.hash = "#repas"; }
 
-  window.EcranRepas = { ouvrirJour, lancerScan, arreterScan, afficher, carteAccueil, donneesJour, ciqual, chercherCiqual, depuisOFF };
+  window.EcranRepas = { ouvrirJour, lancerScan, arreterScan, afficher, carteAccueil, donneesJour, ciqual, chercherCiqual, depuisOFF, chercherOFF, produitParCode, qteTexte, ouvrirAjout: (r) => ouvrirAjout(r) };
 })();

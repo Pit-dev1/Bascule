@@ -101,6 +101,15 @@
       async entreesRecentes() {
         return ok(await sb.from("repas_entrees").select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(150));
       },
+      // --- Plats maison (cuisinés pour plusieurs repas)
+      async listerPlats() { return ok(await sb.from("plats_maison").select("*").eq("user_id", user.id).order("updated_at", { ascending: false })); },
+      async enregistrerPlat(p) {
+        const x = { ...p, updated_at: new Date().toISOString() };
+        if (p.id) return ok(await sb.from("plats_maison").update(x).eq("id", p.id).eq("user_id", user.id).select().single());
+        delete x.id;
+        return ok(await sb.from("plats_maison").insert({ ...x, user_id: user.id }).select().single());
+      },
+      async supprimerPlat(id) { ok(await sb.from("plats_maison").delete().eq("id", id).eq("user_id", user.id)); },
       async listerFavoris() { return ok(await sb.from("aliments_favoris").select("*").eq("user_id", user.id).order("nom")); },
       async ajouterFavori(f) { return sansUnite((y) => sb.from("aliments_favoris").upsert({ ...y, user_id: user.id }, { onConflict: "user_id,cle" }).select().single(), f); },
       async supprimerFavori(cle) { ok(await sb.from("aliments_favoris").delete().eq("user_id", user.id).eq("cle", cle)); },
@@ -260,6 +269,13 @@
       async repasPeriode(depuis) { return (donnees().donnees[user.id].repas || []).filter((x) => x.date >= depuis); },
       async entreesPeriode(depuis) { return (donnees().donnees[user.id].repas || []).filter((x) => x.date >= depuis); },
       async entreesRecentes() { return (donnees().donnees[user.id].repas || []).slice().reverse().slice(0, 150); },
+      async listerPlats() { return (donnees().donnees[user.id].plats || []).slice().sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))); },
+      async enregistrerPlat(p) {
+        const db = donnees(); const d = db.donnees[user.id]; d.plats ||= [];
+        const x = { ...p, id: p.id || uid(), updated_at: new Date().toISOString() };
+        d.plats = d.plats.filter((y) => y.id !== x.id); d.plats.push(x); ecrire(db); return x;
+      },
+      async supprimerPlat(id) { const db = donnees(); const d = db.donnees[user.id]; d.plats = (d.plats || []).filter((x) => x.id !== id); ecrire(db); },
       async listerFavoris() { return (donnees().donnees[user.id].favoris || []).slice().sort((a, b) => a.nom.localeCompare(b.nom)); },
       async ajouterFavori(f) { const db = donnees(); const d = db.donnees[user.id]; d.favoris = (d.favoris || []).filter((x) => x.cle !== f.cle); d.favoris.push({ ...f, id: uid() }); ecrire(db); return f; },
       async supprimerFavori(cle) { const db = donnees(); const d = db.donnees[user.id]; d.favoris = (d.favoris || []).filter((x) => x.cle !== cle); ecrire(db); },
