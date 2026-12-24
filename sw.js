@@ -16,7 +16,7 @@ const FICHIERS = [
   "./", "index.html", "manifest.json", "icone.svg", "icone-180.png", "icone-512.png",
   "css/style.css", "fonts/manrope.woff2",
   "js/icones.js", "js/config.js", "js/exercices.js", "js/animations.js", "js/programme.js",
-  "js/chrono.js", "js/calories.js", "js/repas.js", "js/analyse.js", "js/coach.js", "js/bilan.js", "js/recettes.js", "js/conditionnements.js", "js/menus.js", "js/courses.js", "js/tickets.js", "js/scan-placard.js", "js/db.js", "js/app.js", "js/garmin.js", "js/ajout.js", "js/mocap.js",
+  "js/chrono.js", "js/calories.js", "js/repas.js", "js/analyse.js", "js/plats.js", "js/coach.js", "js/bilan.js", "js/recettes.js", "js/conditionnements.js", "js/menus.js", "js/courses.js", "js/tickets.js", "js/scan-placard.js", "js/db.js", "js/app.js", "js/garmin.js", "js/ajout.js", "js/mocap.js",
   "js/vendor/three/three.module.min.js", "js/vendor/three/GLTFLoader.js", "js/vendor/three/BufferGeometryUtils.js", "js/vendor/three/meshopt_decoder.module.js",
   "data/ciqual.json",
 ];

@@ -64,7 +64,7 @@
 
   // ---------------- Détail d'un aliment du journal ----------------
   // { g, kcal, p, gl, l, fib (null si inconnu), leg, fru, fec, sucreKcal, boissonSucree, alcoolKcal, familles }
-  function detailEntree(e, ciq) {
+  function detailEntree(e, ciq, plats) {
     const kcal = Number(e.kcal) || 0, g = Number(e.quantite_g) || 0;
     const d = { nom: e.nom, g, kcal, p: Number(e.proteines) || 0, gl: Number(e.glucides) || 0, l: Number(e.lipides) || 0,
       fib: null, leg: 0, fru: 0, fec: 0, sucreKcal: 0, boissonSucree: 0, alcoolKcal: 0, gras: 0, familles: new Set(), source: e.source };
@@ -100,6 +100,21 @@
         return d;
       }
     }
+    // plat maison : ses ingrédients, au prorata du poids mangé
+    const plat = e.source === "maison" && plats?.[e.code];
+    if (plat && ciq && plat.ingredients?.length) {
+      const tot = plat.ingredients.reduce((t, x) => t + (Number(x.g) || 0), 0) || 1;
+      const kTot = plat.ingredients.reduce((t, x) => t + ((x.kcal100 || 0) * (Number(x.g) || 0)) / 100, 0) || 1;
+      const poids = Number(plat.poids_cuit) || tot, f = (g || 0) / poids;
+      plat.ingredients.forEach((x) => {
+        const al = x.source === "ciqual" ? ciq.parCode[String(x.code)] : null;
+        let fam = al ? familleCiqual(ciq.groupes[al.groupe]?.[0], al.nom) : familleNom(x.nom);
+        if (fam === "boisson" && ZERO.test(norm(x.nom))) fam = "eau";
+        const kc = (kcal * (((x.kcal100 || 0) * (Number(x.g) || 0)) / 100)) / kTot;
+        ajouter(fam, (Number(x.g) || 0) * f, kc, al ? al.fib100 : null);
+      });
+      return d;
+    }
     if (e.source === "ciqual" && ciq) {
       const al = ciq.parCode[String(e.code)];
       if (al) { ajouter(familleCiqual(ciq.groupes[al.groupe]?.[0], al.nom), g, kcal, al.fib100); return d; }
@@ -117,7 +132,7 @@
   // ---------------- Note d'un repas ----------------
   // renvoie { note /10, niveau, kcal, cible, plus: [...], moins: [...] }
   function analyserRepas(type, entrees, ctx) {
-    const det = entrees.map((e) => detailEntree(e, ctx.ciq));
+    const det = entrees.map((e) => detailEntree(e, ctx.ciq, ctx.plats));
     const s = (k) => det.reduce((t, x) => t + (x[k] || 0), 0);
     const kcal = s("kcal"), p = s("p"), l = s("l"), leg = s("leg"), fru = s("fru"), fec = s("fec"), sucre = s("sucreKcal"), boisson = s("boissonSucree"), alcool = s("alcoolKcal");
     const fibConnu = det.some((x) => x.fib != null), fib = s("fib");
@@ -213,7 +228,9 @@
     const s = stats();
     const objectif = window.Calories.objectif(etat.profil, s.actuel).valeur;
     // les cibles des repas suivent le budget du jour (objectif + sport compté)
-    return { ciq: await preparer(), perte: perte(), objectif: budget || objectif, budget: budget || objectif, poids: Number(etat.profil.poids_objectif) || s.actuel, date };
+    let plats = {};
+    try { plats = Object.fromEntries(((await window.EcranPlats?.lister()) || []).map((p) => [String(p.id), p])); } catch (e) {}
+    return { plats, ciq: await preparer(), perte: perte(), objectif: budget || objectif, budget: budget || objectif, poids: Number(etat.profil.poids_objectif) || s.actuel, date };
   }
 
   // ================================================================

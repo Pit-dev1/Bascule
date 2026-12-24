@@ -386,3 +386,23 @@ alter table public.profils add column if not exists raccourci_sante boolean defa
 -- Objectifs choisis (Profil › Mes objectifs) : poids, sport, repas (menus), cal (journal).
 -- Vide = pas encore choisi : l'appli affiche tout et propose le choix une fois.
 alter table public.profils add column if not exists modules text[];
+
+-- Plats maison : un plat cuisiné pour plusieurs repas (ingrédients + poids cuit).
+-- Dans le journal, on note ensuite le poids mangé ; les calories suivent (pour 100 g du plat).
+create table if not exists public.plats_maison (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users on delete cascade default auth.uid(),
+  nom text not null,
+  ingredients jsonb not null default '[]'::jsonb,   -- [{source, code, nom, g, unite, kcal100, prot100, gluc100, lip100}]
+  poids_cuit numeric,           -- poids du plat une fois cuit (vide = somme des ingrédients)
+  parts int,                    -- nombre de parts prévues (facultatif)
+  kcal100 numeric, prot100 numeric, gluc100 numeric, lip100 numeric,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
+);
+create index if not exists plats_maison_user on public.plats_maison (user_id);
+alter table public.plats_maison enable row level security;
+drop policy if exists "plats perso" on public.plats_maison;
+create policy "plats perso" on public.plats_maison for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+grant select, insert, update, delete on public.plats_maison to authenticated;
+grant all on public.plats_maison to service_role;
