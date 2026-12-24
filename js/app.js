@@ -59,14 +59,19 @@
     const fen = pts.filter((x) => !x.depart && x.date > ajouterJours(dernier.date, -7));
     const moy7 = fen.length >= 3 ? fen.reduce((t, x) => t + x.poids, 0) / fen.length : null;
     const refDate = moy7 != null ? ajouterJours(dernier.date, -3) : dernier.date;
-    const semaines = Math.max(joursEntre(p.date_depart, refDate) / 7, 0);
-    const rythme = semaines >= 1 ? (depart - (moy7 ?? actuel)) / semaines : null;
+    // Le rythme se compte depuis le début avec Bascule (1re pesée faite dans l'appli),
+    // pas depuis une date de départ plus ancienne saisie à l'inscription : c'est là que
+    // le sport et le suivi ont commencé.
+    const inscrit = p.created_at ? String(p.created_at).slice(0, 10) : null;
+    const debut = (inscrit && inscrit > p.date_depart && pts.find((x) => !x.depart && x.date >= inscrit)) || pts[0];
+    const semaines = Math.max(joursEntre(debut.date, refDate) / 7, 0);
+    const rythme = semaines >= 1 ? (debut.poids - (moy7 ?? actuel)) / semaines : null;
     const reste = actuel - objectif;
     const progression = depart > objectif ? Math.min(100, Math.max(0, (perdu / (depart - objectif)) * 100)) : 0;
     let dateObjectif = null;
     if (rythme > 0.05 && reste > 0) dateObjectif = ajouterJours(dernier.date, Math.round((reste / rythme) * 7));
     const imc = P.imc(actuel, p.taille_cm);
-    return { pts, dernier, depart, objectif, actuel, moy7, nbMoy7: fen.length, perdu, pourcent: (perdu / depart) * 100, semaines, rythme, reste, progression, dateObjectif, imc, imcDepart: P.imc(depart, p.taille_cm) };
+    return { pts, dernier, debutRythme: debut.depart ? null : debut.date, depart, objectif, actuel, moy7, nbMoy7: fen.length, perdu, pourcent: (perdu / depart) * 100, semaines, rythme, reste, progression, dateObjectif, imc, imcDepart: P.imc(depart, p.taille_cm) };
   }
   // Pesée tous les matins : aujourd'hui tant qu'elle n'est pas notée, sinon demain
   function prochainePesee() {
@@ -708,7 +713,7 @@
       <div class="carte mise-en-avant">
         <div class="doux">Perdu depuis le ${dateFr(p.date_depart)}</div>
         <div class="grand">${s.perdu >= 0 ? "−" : "+"}${nb(Math.abs(s.perdu))} kg</div>
-        <div>${nb(s.actuel)} kg${s.moy7 != null ? ` · moyenne 7 j : <b>${nb(s.moy7)} kg</b>` : ""} · IMC ${nb(s.imc)} · ${s.rythme == null ? "rythme à venir" : signe(-s.rythme, 2) + " kg/sem."}</div>
+        <div>${nb(s.actuel)} kg${s.moy7 != null ? ` · moyenne 7 j : <b>${nb(s.moy7)} kg</b>` : ""} · IMC ${nb(s.imc)} · ${s.rythme == null ? "rythme à venir" : signe(-s.rythme, 2) + " kg/sem." + (s.debutRythme ? ` depuis le ${dateFr(s.debutRythme, { day: "numeric", month: "short" })}` : "")}</div>
         <div class="barre"><div style="width:${s.progression}%"></div></div>
         <div class="doux">${nb(s.progression, 0)} % du chemin vers ${nb(s.objectif)} kg${s.dateObjectif ? ` · à ce rythme : ${dateFr(s.dateObjectif, { month: "long", year: "numeric" })}` : ""}</div>
         ${etape ? `<div class="etape">Prochaine étape : <b>${etape.nom}</b> · encore <b>${nb(s.actuel - etape.poids)} kg</b>${s.rythme > 0.05 ? `, vers le ${dateFr(ajouterJours(s.dernier.date, Math.round(((s.actuel - etape.poids) / s.rythme) * 7)), { day: "numeric", month: "long" })}` : ""}</div>` : ""}
