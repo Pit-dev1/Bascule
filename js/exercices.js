@@ -171,8 +171,8 @@ window.EXERCICES = [
     consigne: "Tenir sa cheville derrière soi (ou une sangle), se tenir à un appui." },
   { id: "etir_ischios_assis", cotes: true, nom: "Étirement arrière de cuisse assis", groupe: "etirement", lieux: ["maison","salle"], materiel: ["chaise"], impact: "faible", niveau: [0,4], eviter: [], mesure: "temps",
     consigne: "Assis au bord de la chaise, une jambe tendue, pencher le buste dos droit." },
-  { id: "etir_pectoraux", cotes: true, nom: "Ouverture de poitrine (cadre de porte)", groupe: "etirement", lieux: ["maison","salle"], materiel: [], impact: "faible", niveau: [0,4], eviter: [], mesure: "temps",
-    consigne: "Avant-bras sur le cadre, avancer doucement le buste." },
+  { id: "etir_pectoraux", nom: "Ouverture de poitrine (cadre de porte)", groupe: "etirement", lieux: ["maison","salle"], materiel: [], impact: "faible", niveau: [0,4], eviter: [], mesure: "temps",
+    consigne: "Les deux avant-bras sur le cadre, un de chaque côté, avancer doucement le buste." },
   { id: "respiration", nom: "Respiration abdominale", groupe: "etirement", lieux: ["maison","salle"], materiel: [], impact: "faible", niveau: [0,4], eviter: [], mesure: "temps",
     consigne: "Inspirer 4 s par le nez en gonflant le ventre, expirer 6 s." },
 ];
