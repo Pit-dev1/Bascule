@@ -518,11 +518,10 @@
   function boucle(ms) {
     const svgs = document.querySelectorAll("svg[data-geste]");
     if (!svgs.length) { tourne = false; return; }
-    const h = innerHeight;
     if (exosEtat === "" && document.querySelector("svg[data-exo]")) chargerExos();
     if (exos) document.querySelectorAll("svg[data-exo]").forEach((svg) => {
-      const t = toileExo(svg), b = (t.isConnected ? t : svg).getBoundingClientRect();
-      if (b.bottom < 0 || b.top > h || !b.width) return;
+      const t = toileExo(svg);
+      if (!Page.visible(t.isConnected ? t : svg)) return;
       try {
         if (exos.dessiner(t, svg.dataset.exo, calme.matches ? 800 : ms, svg) && !t.isConnected) { svg.after(t); svg.style.display = "none"; }
       } catch (e) { console.warn(e); exos = null; exosEtat = "non"; document.querySelectorAll("svg[data-exo]").forEach((s) => { s._toile?.remove(); s.style.display = ""; }); }
@@ -532,12 +531,12 @@
     if (mocapEtat === "" && document.querySelector(RESTE)) chargerMocap();
     if (mocap) document.querySelectorAll(RESTE).forEach((svg) => {
       if (!mocap.clips.includes(svg.dataset.mocap)) return;
-      const t = toileDe(svg), b = t.getBoundingClientRect();
-      if (b.bottom < 0 || b.top > h || !b.width) return;
+      const t = toileDe(svg);
+      if (!Page.visible(t)) return;
       try { mocap.dessiner(t, svg.dataset.mocap, calme.matches ? 800 : ms); } catch (e) { console.warn(e); mocap = null; mocapEtat = "non"; document.querySelectorAll("canvas[data-toile-mocap]").forEach((c) => { c.previousElementSibling.style.display = ""; c.remove(); }); }
     });
     svgs.forEach((svg) => {
-      if (svg.dataset.pose && !calme.matches) { const b = svg.getBoundingClientRect(); if (b.bottom < 0 || b.top > h || !b.width) return; }
+      if (svg.dataset.pose && !calme.matches && !Page.visible(svg)) return;
       const per = ANIM[svg.dataset.geste].per; poser(svg, calme.matches ? 0.5 : (ms % per) / per); svg.dataset.pose = "1";
     });
     requestAnimationFrame(boucle);
@@ -550,11 +549,11 @@
     let drag = null;
     document.addEventListener("pointerdown", (e) => {
       const svg = e.target.closest?.("svg[data-geste], canvas[data-toile-mocap]"); if (!svg) return;
-      drag = { svg, x: e.clientX, v: Number(svg.dataset.vue), bouge: false, libre: svg.tagName === "CANVAS" };
+      drag = { svg, x: Page.doigt(e).x, v: Number(svg.dataset.vue), bouge: false, libre: svg.tagName === "CANVAS" };
     });
     document.addEventListener("pointermove", (e) => {
       if (!drag) return;
-      const dx = e.clientX - drag.x;
+      const dx = Page.doigt(e).x - drag.x;
       if (Math.abs(dx) > 6) drag.bouge = true;
       if (drag.bouge) drag.svg.dataset.vue = String(Math.round(drag.libre ? drag.v + dx * 0.8 : Math.max(-90, Math.min(90, drag.v + dx * 0.7))));
     });

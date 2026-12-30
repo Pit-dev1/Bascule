@@ -47,12 +47,12 @@
     const zone = A().$("#sp-zone");
     new MutationObserver((m, obs) => { if (!zone.isConnected) return obs.disconnect(); if (!zone.innerHTML.trim() && !vue.recherche) { obs.disconnect(); retour(); } })
       .observe(zone, { childList: true });
-    window.scrollTo(0, 0);
+    Page.aller(0);
   }
   function retour() {
     window.EcranRepas.arreterScan?.();
     C().placard();
-    window.scrollTo(0, 0);
+    Page.aller(0);
   }
 
   // ---------------- 2) Le produit ----------------
@@ -188,7 +188,7 @@
     };
     $("#sp-form").onsubmit = (e) => { e.preventDefault(); ranger(true); };
     $("#sp-fini").onclick = () => ranger(false);
-    window.scrollTo(0, 0);
+    Page.aller(0);
   }
 
   // additionne deux quantités (en passant par les grammes si les unités diffèrent)

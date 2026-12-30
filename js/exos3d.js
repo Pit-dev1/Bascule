@@ -129,7 +129,7 @@ export function creer(base) {
   function dessiner(toile, id, ms, repere) {
     const g = geste(id); if (!g) return false;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const b = (toile.isConnected ? toile : repere || toile).getBoundingClientRect();
+    const b = Page.taille(toile.isConnected ? toile : repere || toile);
     const l = Math.round((b.width || toile.width) * dpr), ht = Math.round((b.height || toile.height) * dpr);
     if (!l || !ht) return false;
     // vignettes : 15 images/s, une sur deux décalée, pour ne pas charger le téléphone quand il y en a plusieurs à l'écran

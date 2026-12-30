@@ -291,7 +291,7 @@
       $("#q-fin").hidden = i !== n - 1;
       $("#q-barre").style.width = ((i + 1) / n) * 100 + "%";
       $("#q-num").textContent = `${i + 1} / ${n}`;
-      window.scrollTo(0, 0);
+      Page.aller(0);
     }
     if (!depuisProfil) {
       $("#q-prec").onclick = () => { i = Math.max(0, i - 1); montrer(); };
@@ -1384,8 +1384,8 @@
       <div class="carte"><h3 style="margin-top:0">Conservation</h3>
         <p style="margin-top:0">Répartis en boîtes hermétiques, une par repas, dès que c'est tiède, et mets-les au frigo dans les 2 heures.</p>
         <p class="doux" style="margin-bottom:0">${congeler.length ? `${congeler.length} boîte${congeler.length > 1 ? "s" : ""} (repas à plus de ${CONSERVATION} jours) à <b>congeler</b> tout de suite, et à passer au frigo la veille pour décongeler.` : `Tout se mange dans les ${CONSERVATION} jours : le frigo suffit.`}</p></div>`;
-    $("#retour").onclick = () => { sem.detail = null; dessinerSemaine(); window.scrollTo(0, 0); };
-    window.scrollTo(0, 0);
+    $("#retour").onclick = () => { sem.detail = null; dessinerSemaine(); Page.aller(0); };
+    Page.aller(0);
   }
 
   function ecranRecette() {
@@ -1427,12 +1427,12 @@
         <p class="doux" style="margin-bottom:0">Les plats aimés reviennent plus souvent. Ceux que tu n'aimes pas ne sont plus proposés.</p></div>
       ${date <= aujourdhui() ? m.mange ? `<p class="doux" style="margin:0 4px 8px">${I("check", 16)} Déjà noté dans le journal.</p><button class="bouton secondaire" id="annuler-mange">${I("arrow-back-up", 18)} Annuler (je ne l'ai pas mangé)</button>` : `<button class="bouton" id="mange">${I("check", 18)} J'ai mangé ça (ajouter au journal)</button>` : ""}
       <p class="doux" style="margin:8px 4px">Calories calculées avec la table Ciqual de l'Anses, pour des quantités crues.</p>`;
-    $("#retour").onclick = () => { sem.detail = null; dessinerSemaine(); window.scrollTo(0, 0); };
+    $("#retour").onclick = () => { sem.detail = null; dessinerSemaine(); Page.aller(0); };
     $("#mange") && ($("#mange").onclick = () => noterMange(date, type));
     $("#voir-lot") && ($("#voir-lot").onclick = () => { sem.detail = { lot: m.lot, r: m.r, depuis: { date, type } }; ecranRecette(); });
     $("#annuler-mange") && ($("#annuler-mange").onclick = () => annulerMange(date, type));
     A().$$("[data-note]").forEach((b) => (b.onclick = () => noter(date, type, Number(b.dataset.note.split(":")[0]))));
-    window.scrollTo(0, 0);
+    Page.aller(0);
   }
 
   // ---------------- Pour l'écran Aujourd'hui et le bouton + ----------------

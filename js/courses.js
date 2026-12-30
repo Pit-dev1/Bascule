@@ -141,11 +141,11 @@
     const redessin = !!ecran.querySelector("[data-liste-courses]");
     const elAncre = redessin && ancre ? ecran.querySelector(ancre) : null;
     const retiresOuvert = !!ecran.querySelector("details.retires-liste[open]");
-    const yAvant = window.scrollY, hautAncre = elAncre ? elAncre.getBoundingClientRect().top : null;
+    const yAvant = Page.y(), hautAncre = elAncre ? Page.haut(elAncre) : null;
     const garderPlace = () => {
       if (!redessin) return;
       const el = ancre ? ecran.querySelector(ancre) : null;
-      window.scrollTo(0, el && hautAncre !== null ? window.scrollY + el.getBoundingClientRect().top - hautAncre : yAvant);
+      Page.aller(el && hautAncre !== null ? Page.y() + Page.haut(el) - hautAncre : yAvant);
     };
     const pr = M().aDesPreferences() ? A().etat.profil.pref_repas : null;
     if (!pr) {

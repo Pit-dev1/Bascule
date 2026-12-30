@@ -49,7 +49,7 @@
     const p = plat ? JSON.parse(JSON.stringify(plat)) : { nom: "", ingredients: [], poids_cuit: null, parts: null };
     p.ingredients ||= [];
     let enCours = null;   // résultats de recherche affichés
-    window.scrollTo(0, 0);
+    Page.aller(0);
     ecran.innerHTML = `
       <div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Retour</button><b>${plat ? "Modifier le plat" : "Nouveau plat maison"}</b><span></span></div>
       <div class="carte">

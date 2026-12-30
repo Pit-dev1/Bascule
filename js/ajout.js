@@ -58,22 +58,23 @@
   feuille.addEventListener("touchstart", (e) => {
     tire = null;
     if (sortie || e.touches.length !== 1 || e.target.closest("input, select, textarea")) return;
-    tire = { x: e.touches[0].clientX, y: e.touches[0].clientY, actif: false, h: [], t: e.timeStamp };
+    const d = Page.doigt(e.touches[0]);
+    tire = { x: d.x, y: d.y, actif: false, h: [], t: e.timeStamp };
   }, { passive: true });
   feuille.addEventListener("touchmove", (e) => {
     if (!tire) return;
-    const t = e.touches[0], dy = t.clientY - tire.y;
+    const t = Page.doigt(e.touches[0]), dy = t.y - tire.y;
     if (!tire.actif) {
-      if (Math.abs(dy) < 8 && Math.abs(t.clientX - tire.x) < 8) return;
+      if (Math.abs(dy) < 8 && Math.abs(t.x - tire.x) < 8) return;
       // vers le bas, contenu déjà tout en haut ; sinon c'est un défilement normal
-      if (dy <= 0 || Math.abs(t.clientX - tire.x) > dy || feuille.scrollTop > 0) { tire = null; return; }
+      if (dy <= 0 || Math.abs(t.x - tire.x) > dy || feuille.scrollTop > 0) { tire = null; return; }
       const y = position();
       arreter();
       feuille.style.animation = "none";
-      Object.assign(tire, { actif: true, y: t.clientY - y, h: [{ v: y - dy, t: tire.t }] });
+      Object.assign(tire, { actif: true, y: t.y - y, h: [{ v: y - dy, t: tire.t }] });
     }
     if (e.cancelable) e.preventDefault();
-    const d = t.clientY - tire.y;
+    const d = t.y - tire.y;
     poser(d >= 0 ? d : -(-d * 60 * 0.55) / (60 + 0.55 * -d));   // vers le haut : ça résiste
     tire.h.push({ v: d, t: e.timeStamp }); if (tire.h.length > 12) tire.h.shift();
   }, { passive: false });
