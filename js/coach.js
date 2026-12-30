@@ -37,12 +37,11 @@
     return `<div class="carte coach-eau" id="coach-eau">
       <div class="coach-tete"><h3 class="titre-ico" style="margin:0">${I("droplet")} Eau</h3><span class="doux"><b>${litres(bu)}</b> / ${litres(obj)}</span></div>
       <div class="verres" aria-label="${pleins} verres bus">${verres}</div>
-      <div class="mini-barre"><div style="width:${Math.min(100, (bu / obj) * 100)}%"></div></div>
-      <div class="ligne" style="margin-top:10px;gap:8px">
+      <div class="ligne" style="margin-top:12px;gap:8px">
         <button class="bouton petit secondaire" data-eau="-1" style="flex:none" ${bu ? "" : "disabled"} aria-label="Retirer un verre">${I("minus", 18)}</button>
         <button class="bouton petit" data-eau="1">${I("plus", 18)} Un verre (25 cl)</button>
       </div>
-      ${bu >= obj ? `<div class="doux" style="margin-top:6px">Objectif atteint, bravo !</div>` : ""}
+      ${bu >= obj ? `<div class="doux" style="margin-top:8px">Objectif atteint</div>` : ""}
     </div>`;
   }
   function brancherEau(racine, date, apres) {
@@ -110,9 +109,9 @@
   }
   function carteConseil(c) {
     return `<div class="carte coach-conseil">
-      <div class="ligne-ico" style="align-items:flex-start"><div class="ico-tuile t-orange">${I("bulb", 22)}</div>
+      <div class="ligne-ico" style="align-items:flex-start"><div class="ico-tuile t-indigo">${I("bulb", 22)}</div>
         <div style="flex:1;min-width:0"><b>${c.titre}</b><div style="margin-top:2px;line-height:1.45">${esc(c.texte)}</div>
-        ${c.source ? `<a class="doux" href="#analyse" style="display:inline-block;margin-top:6px">D'après tes repas d'hier · voir l'analyse ›</a>` : ""}</div></div>
+        ${c.source ? `<a class="doux" href="#analyse" style="display:inline-block;margin-top:8px">D'après tes repas d'hier · voir&nbsp;l'analyse&nbsp;›</a>` : ""}</div></div>
     </div>`;
   }
 
@@ -150,7 +149,7 @@
           <div class="defi-jours">${etats.map((e, i) => `<span class="defi-jour ${e} ${jours[i] === auj ? "auj" : ""}" title="${jours[i]}"><small>${lettres[i]}</small><i>${SYMB[e]}</i></span>`).join("")}</div>
         </div>`;
       }).join("")}
-      <p class="doux" style="margin:8px 0 0;font-size:.8rem">Suivis tout seuls avec ton journal des repas${lignes.some((l) => l.d.eau) ? " et tes verres d'eau" : ""}.</p>
+      <p class="doux" style="margin:8px 0 0;font-size:.8125rem">Suivis tout seuls avec ton journal des repas${lignes.some((l) => l.d.eau) ? " et tes verres d'eau" : ""}.</p>
     </div>`;
   }
 
@@ -187,7 +186,7 @@
   function blocs() {
     const r = reglages();
     return {
-      conseil: r.conseil && `<div id="coach-conseil"><div class="carte coach-conseil"><div class="ligne-ico"><div class="ico-tuile t-orange">${I("bulb", 22)}</div><div class="doux">Conseil du jour…</div></div></div></div>`,
+      conseil: r.conseil && `<div id="coach-conseil"><div class="carte coach-conseil"><div class="ligne-ico"><div class="ico-tuile t-indigo">${I("bulb", 22)}</div><div class="doux">Conseil du jour…</div></div></div></div>`,
       eau: r.eau && `<div id="coach-eau-zone"></div>`,
       defis: r.defis.length > 0 && `<div id="coach-defis"></div>`,
     };

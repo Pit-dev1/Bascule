@@ -102,7 +102,7 @@
       return `<rect x="${x}" y="${130 - h1}" width="15" height="${h1}" rx="4" fill="var(--principal)"/>
         <rect x="${x + 17}" y="${130 - h2}" width="15" height="${h2}" rx="4" fill="var(--lilas)" opacity=".55"/>
         <rect x="${x + 17}" y="${130 - h2}" width="15" height="${Math.min(h2, hSport)}" rx="4" fill="var(--accent)"/>
-        <text x="${x + 16}" y="148" text-anchor="middle" font-size="12" fill="var(--doux)" ${d.enCours ? 'font-weight="700"' : ""}>${lettres[i]}</text>`;
+        <text x="${x + 16}" y="148" text-anchor="middle" font-size="12" fill="var(--doux)" ${d.enCours ? 'font-weight="600"' : ""}>${lettres[i]}</text>`;
     }).join("");
     return `<svg viewBox="0 0 330 155" class="svg-large" role="img" aria-label="Calories mangées et dépensées chaque jour">${barres}</svg>
       <div class="legende"><span><i style="background:var(--principal)"></i>mangé</span><span><i style="background:var(--lilas);opacity:.55"></i>dépense du quotidien</span><span><i style="background:var(--accent)"></i>sport</span></div>`;
@@ -169,7 +169,7 @@
             po.parMoyenne ? `moyenne de ${po.moySem.n} pesées : ${nb(po.moySem.val)} kg, vs semaine d'avant` : po.derniere ? `pesée du ${dateFr(po.derniere.date, { weekday: "short", day: "numeric" })} : ${nb(po.derniere.poids)} kg` : "pas de pesée cette semaine", po.delta != null ? (po.delta <= 0 ? "vert" : "orange") : "")}
           ${tuile("Solde calories", e.jours ? signeK(-e.deficit) : "—", e.jours ? `≈ ${e.kgTheorique <= 0 ? "−" : "+"}${nb(Math.abs(e.kgTheorique))} kg théorique` : "repas à noter", e.jours ? (e.deficit >= 0 ? "vert" : "orange") : "")}
         </div>
-        <p style="margin:10px 2px 0">${verdict}</p>
+        <p style="margin:12px 2px 0">${verdict}</p>
       </div>
 
       <div class="carte"><h3>Calories</h3>
@@ -202,7 +202,7 @@
             <td>${d.minutes ? d.minutes + " min" : "—"}</td>
             <td>${d.pesee ? nb(d.pesee.poids) : "—"}</td></tr>`).join("")}</tbody>
         </table></div>
-        <p class="doux" style="margin:10px 2px 0">Dépensé = dépense du quotidien estimée (métabolisme × activité de ton profil) + sport compté. Solde négatif = tu as dépensé plus que mangé. En gras : aujourd'hui (journée en cours, pas encore comptée dans le bilan des calories, qui ne retient que les journées terminées avec des repas notés).</p>
+        <p class="doux" style="margin:12px 2px 0">Dépensé = dépense du quotidien estimée (métabolisme × activité de ton profil) + sport compté. Solde négatif = tu as dépensé plus que mangé. En gras : aujourd'hui (journée en cours, pas encore comptée dans le bilan des calories, qui ne retient que les journées terminées avec des repas notés).</p>
       </div>`;
   }
 

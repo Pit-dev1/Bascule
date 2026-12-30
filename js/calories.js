@@ -20,7 +20,7 @@
     // Rythme de perte visé : 1 kg de graisse ≈ 7 700 kcal → déficit/jour = kg/sem × 7700 / 7
     rythmes: { "0.5": { nom: "≈ 0,5 kg par semaine (conseillé pour démarrer)", deficit: 550 }, "0.75": { nom: "≈ 0,75 kg par semaine", deficit: 825 }, "1": { nom: "≈ 1 kg par semaine (maximum conseillé)", deficit: 1100 } },
     // Part des calories du sport ajoutée au budget (les estimations sont souvent trop hautes)
-    partsSport: { "100": "Toutes (100 %)", "50": "La moitié (50 %) — conseillé", "0": "Aucune (0 %)" },
+    partsSport: { "100": "Toutes (100 %)", "50": "La moitié (50 %), conseillé", "0": "Aucune (0 %)" },
     plancher: { homme: 1500, femme: 1200 }, // l'objectif ne descend jamais en dessous
     ageParDefaut: 40,          // si la date de naissance n'est pas renseignée
   };

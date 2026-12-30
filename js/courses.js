@@ -212,18 +212,18 @@
       <div class="carte">
         <div class="ligne-sb"><span>${vue.decal === 0 ? `Du ${dateFr(depuis, { weekday: "long", day: "numeric" })} à dimanche` : `Semaine du ${dateFr(vue.lundi, { day: "numeric", month: "long" })}`} · ${pr.personnes} pers.</span><b>${euros(total)}</b></div>
         ${budget ? `<div class="barre-budget ${depasse ? "depasse" : ""}"><div style="width:${pc}%"></div></div>
-          <div class="ligne-sb doux" style="font-size:.85rem"><span>${depasse ? `${euros(total - budget)} au-dessus du budget` : `Reste ${euros(budget - total)} sur le budget`}</span><span>budget ${euros(budget)}${jours < 7 ? ` (${jours} j)` : ""}</span></div>` : `<p class="doux" style="margin:6px 0 0">Pas de budget fixé (questionnaire de goûts).</p>`}
+          <div class="ligne-sb doux" style="font-size:.8125rem"><span>${depasse ? `${euros(total - budget)} au-dessus du budget` : `Reste ${euros(budget - total)} sur le budget`}</span><span>budget ${euros(budget)}${jours < 7 ? ` (${jours} j)` : ""}</span></div>` : `<p class="doux" style="margin:8px 0 0">Pas de budget fixé (questionnaire de goûts).</p>`}
         ${reserves >= 1 ? `<p class="doux" style="margin:8px 0 0">Dont ≈ ${euros(reserves)} de réserves : le reste des paquets et boîtes d'épicerie et de surgelés, qui ira au placard pour les semaines suivantes.</p>` : ""}
         ${depense ? `<p style="margin:8px 0 0">${I("receipt", 16)} Tickets de la semaine : <b>${euros(depense)}</b>${pr.budget ? ` sur ${euros(pr.budget)} de budget` : ""}</p>` : ""}
         ${coches.size ? `<p class="doux" style="margin:8px 0 0">Déjà dans le chariot : ${euros(total - reste)} · reste ${euros(reste)}</p>` : ""}
       </div>
       ${depasse ? `<div class="alerte">Les plus chers : ${chers.map((x) => `<b>${esc(x.nom.toLowerCase())}</b> (${euros(x.prix)})`).join(", ")}.
         <button class="bouton petit" id="moins-cher" style="margin-top:8px;display:block">Proposer des repas moins chers</button></div>` : ""}
-      ${aAcheterL.length ? rayons : `<div class="carte"><p style="margin:0">Tout est déjà au placard ou mangé. Rien à acheter !</p></div>`}
+      ${aAcheterL.length ? rayons : `<div class="carte"><p style="margin:0">Tout est déjà au placard ou mangé. Rien à acheter.</p></div>`}
       ${retiresL.length ? `<details class="carte retires-liste" ${retiresOuvert ? "open" : ""}><summary><b>Retirés de la liste (${retiresL.length})</b> <span class="doux">pour cette semaine</span></summary>
-        ${retiresL.map((x) => `<div class="ligne-sb" style="margin:6px 0;align-items:center"><span>${esc(x.nom)} <span class="doux">${aAcheter(x)}</span></span><button class="puce-btn petit" data-remettre="${x.id}">Remettre</button></div>`).join("")}</details>` : ""}
+        ${retiresL.map((x) => `<div class="ligne-sb" style="margin:8px 0;align-items:center"><span>${esc(x.nom)} <span class="doux">${aAcheter(x)}</span></span><button class="puce-btn petit" data-remettre="${x.id}">Remettre</button></div>`).join("")}</details>` : ""}
       ${maison.length ? `<details class="carte"><summary><b>Déjà à la maison (${maison.length})</b> <span class="doux">selon ton placard</span></summary>
-        ${maison.map((x) => `<div class="ligne-sb" style="margin:6px 0"><span>${esc(x.nom)}${x.aDeja ? ` <span class="doux">(tu en as ${esc(x.aDeja)})</span>` : ""}</span><span class="doux">${aAcheter(x)}</span></div>`).join("")}</details>` : ""}
+        ${maison.map((x) => `<div class="ligne-sb" style="margin:8px 0"><span>${esc(x.nom)}${x.aDeja ? ` <span class="doux">(tu en as ${esc(x.aDeja)})</span>` : ""}</span><span class="doux">${aAcheter(x)}</span></div>`).join("")}</details>` : ""}
       <div class="ligne" style="gap:8px">
         <button class="bouton secondaire" id="partager">${I("share", 18)} Envoyer la liste</button>
         ${coches.size ? `<button class="bouton" id="fini">${I("check", 18)} Courses finies</button>` : ""}
@@ -321,7 +321,7 @@
       <div class="carte">
         <p style="margin-top:0"><b>Ranger tes produits :</b> scanne le code-barres de chaque produit et indique combien tu en as (poids, volume ou nombre).</p>
         ${S().bouton()}
-        <p style="margin:14px 0 0"><b>De retour des courses ?</b> Importe ton ticket (PDF de l'appli du magasin, ou photo du ticket papier) : l'appli coche ce que tu as acheté et note la dépense.</p>
+        <p style="margin:16px 0 0"><b>De retour des courses ?</b> Importe ton ticket (PDF de l'appli du magasin, ou photo du ticket papier) : l'appli coche ce que tu as acheté et note la dépense.</p>
         ${T().bouton("Importer un ticket de caisse", "bouton secondaire")}
       </div>
       <details class="carte" id="pl-quantites"><summary><b>Combien j'en ai ?</b> <span class="doux" id="pl-nb-qte"></span></summary>
@@ -332,7 +332,7 @@
       <div class="carte">
         <label style="margin-top:0">Chercher un produit</label>
         <input id="pl-saisie" type="search" placeholder="ex. : riz, yaourt, poulet…" autocomplete="off" enterkeyhint="search">
-        <p class="doux" id="pl-rien" style="margin:6px 0 0" hidden>Pas dans la liste : ajoute-le dans sa catégorie avec « Autre chose ? » (ou dans « Mes autres produits », tout en bas).</p>
+        <p class="doux" id="pl-rien" style="margin:8px 0 0" hidden>Pas dans la liste : ajoute-le dans sa catégorie avec « Autre chose ? » (ou dans « Mes autres produits », tout en bas).</p>
       </div>
       ${CATS.map(([id, nom]) => {
         const l = ing.filter(([, v]) => v[2] === id).sort((a, b) => a[1][0].localeCompare(b[1][0]));
@@ -371,8 +371,8 @@
       zone.innerHTML = coches.length ? coches.map((c) => {
         const k = c.dataset.pl, v = infos.qte[k], gros = v && v.u !== "pc" && v.q >= 1000;
         const unites = UNITES_Q(k, v), uSel = !v ? unites[0][0] : gros ? (v.u === "ml" ? "L" : "kg") : v.u;
-        return `<div class="ligne-sb pl-qte" style="margin:6px 0;align-items:center" data-k="${esc(k)}"><span>${esc(c.dataset.nom || k)}</span>
-          <span class="ligne" style="gap:6px;flex:none"><input type="number" inputmode="decimal" min="0" step="any" value="${v ? (gros ? v.q / 1000 : v.q) : ""}" placeholder="—" style="width:5.5em;margin:0" aria-label="Quantité de ${esc(c.dataset.nom || k)}">
+        return `<div class="ligne-sb pl-qte" style="margin:8px 0;align-items:center" data-k="${esc(k)}"><span>${esc(c.dataset.nom || k)}</span>
+          <span class="ligne" style="gap:8px;flex:none"><input type="number" inputmode="decimal" min="0" step="any" value="${v ? (gros ? v.q / 1000 : v.q) : ""}" placeholder="—" style="width:5.5em;margin:0" aria-label="Quantité de ${esc(c.dataset.nom || k)}">
           <select style="width:auto;margin:0" aria-label="Unité">${unites.map(([u, t]) => `<option value="${u}" ${u === uSel ? "selected" : ""}>${t}</option>`).join("")}</select></span></div>`;
       }).join("") : `<p class="doux" style="margin:0">Coche d'abord des produits plus bas.</p>`;
       $$(".pl-qte").forEach((l) => {

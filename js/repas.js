@@ -199,7 +199,7 @@
     const date = dateJour;
     // redessin du même jour (ajout, suppression, repli) : on garde l'écran et la position
     const yAvant = window.scrollY, redessin = !!ecran.querySelector(".repas-carte");
-    if (!redessin) ecran.innerHTML = `<p class="doux centre" style="margin-top:30px">Chargement…</p>`;
+    if (!redessin) ecran.innerHTML = `<p class="doux centre" style="margin-top:32px">Chargement…</p>`;
     let d;
     try { d = await donneesJour(date); }
     catch (e) {
@@ -215,7 +215,7 @@
     const titreJour = date === aujourdhui() ? "Aujourd'hui" : dateFr(date, { weekday: "long", day: "numeric", month: "long" });
 
     ecran.innerHTML = `
-      <div class="ligne" style="margin:6px 0 10px">
+      <div class="ligne" style="margin:8px 0 12px">
         <button class="bouton petit secondaire" data-jour="-1" style="flex:none" aria-label="Jour précédent">‹</button>
         <div class="centre"><b>${esc(titreJour)}</b></div>
         <button class="bouton petit secondaire" data-jour="1" style="flex:none" aria-label="Jour suivant" ${date >= aujourdhui() ? "disabled" : ""}>›</button>
@@ -224,7 +224,7 @@
       <div class="carte mise-en-avant">
         <div class="doux">${depasse ? "Dépassement" : "Il te reste"}</div>
         <div class="grand">${kcalFmt(Math.abs(d.restant))} kcal</div>
-        <div class="barre"><div style="width:${pct}%;${depasse ? "background:#fdba74" : ""}"></div></div>
+        <div class="barre"><div style="width:${pct}%;${depasse ? "background:#fca5a5" : ""}"></div></div>
         <div class="kcal-ligne">
           <span><b>${kcalFmt(d.objectif.valeur)}</b><br>objectif</span>
           <span>+ <b>${kcalFmt(d.brule)}</b><br>sport${d.part < 1 && d.bruleReel ? ` (${Math.round(d.part * 100)} %)` : ""}</span>
@@ -255,7 +255,7 @@
       ${window.Analyse.carteJour(an, date === aujourdhui() ? "Analyse de ta journée" : "Analyse de la journée")}
 
       <div class="carte">
-        <div class="ligne"><h3 style="margin:0" class="titre-ico">${I("flame")} Dépense sportive</h3><span class="doux" style="text-align:right">${d.bruleReel ? kcalFmt(d.bruleReel) + " kcal" + (d.part < 1 ? `<br>${kcalFmt(d.brule)} compté${d.brule > 1 ? "s" : ""}` : "") : ""}</span></div>
+        <div class="ligne"><h3 style="margin:0" class="titre-ico">${I("flame")} Dépense sportive</h3><span class="doux" style="flex:none;text-align:right">${d.bruleReel ? kcalFmt(d.bruleReel) + " kcal" + (d.part < 1 ? `<br>${kcalFmt(d.brule)} compté${d.brule > 1 ? "s" : ""}` : "") : ""}</span></div>
         ${d.seance ? `<div class="entree"><div style="flex:1"><div>Séance « ${esc(d.seance.contenu?.titre || "du programme")} »</div><div class="doux">${d.seance.duree_min || "?"} min · ${kcalFmt(d.kcalSeance)} kcal</div></div></div>` : `<p class="doux" style="margin:8px 0 0">Aucune séance validée ce jour.</p>`}
         ${d.activites.map((a) => `<div class="entree"><div style="flex:1"><div>${a.type === "montre" ? I("device-watch", 16) + " " : ""}${esc(a.nom)}</div><div class="doux">${a.minutes} min${a.type === "montre" ? " en plus (séance et séances libres déduites)" : ""} · ${kcalFmt(a.kcal)} kcal${a.source === "garmin" && a.type !== "montre" ? " (mesurées par la montre)" : ""}</div></div>
             ${a.source === "garmin" ? `<span class="doux" style="flex:none;font-size:.75rem">Garmin</span>` : `<button class="echanger" data-suppr-act="${a.id}" aria-label="Supprimer ${esc(a.nom)}">${I("x", 18)}</button>`}</div>`).join("")}
@@ -265,7 +265,7 @@
         <p class="doux" style="margin:4px 0 0">${(d.sante.pas ?? 0).toLocaleString("fr-FR")} pas · ${d.sante.minutes_exercice ?? 0} min intensives</p>`
         : d.sante ? `<p class="doux" style="margin:8px 0 0">${I("device-watch", 16)} Montre : <b>${(d.sante.pas ?? 0).toLocaleString("fr-FR")}</b> pas · ${d.sante.minutes_exercice ?? 0} min d'exercice · ${d.sante.kcal_actives ?? 0} kcal actives (indicatif)</p>` : ""}
         ${A().montreReliee(A().etat.profil) ? `<a class="bouton petit secondaire" data-synchro href="${A().LIEN_SYNCHRO}" style="margin-top:8px">${I("refresh", 18)} Synchroniser ma montre</a>` : ""}
-        <form id="f-act" style="margin-top:10px">
+        <form id="f-act" style="margin-top:12px">
           <label>Ajouter une activité</label>
           <select name="act" aria-label="Activité">${K().ACTIVITES_LIBRES.filter((a) => !a.cache).map((a) => `<option value="${a.id}">${a.nom}</option>`).join("")}</select>
           <div class="ligne" style="margin-top:8px">
@@ -305,7 +305,7 @@
       const zone = b.parentElement;
       zone.innerHTML = `<form class="entree-edition" style="flex:1">
           <div>${esc(e.nom)}</div>
-          <div class="ligne" style="margin-top:6px">
+          <div class="ligne" style="margin-top:8px">
             <input name="v" type="number" min="1" max="${parPoids ? 5000 : 9000}" step="1" value="${val}" inputmode="decimal" aria-label="${parPoids ? (liq ? "Quantité en ml" : "Poids en grammes") : "Calories"}"><span style="flex:none">${parPoids ? (liq ? "ml" : "g") : "kcal"}</span>
             <button class="bouton petit" style="flex:none">OK</button>
             <button type="button" class="bouton petit secondaire" data-annuler style="flex:none">Annuler</button>
@@ -350,10 +350,10 @@
     let onglet = ongletAjout, favoris = [], recents = [], plats = null;
     window.scrollTo(0, 0);
     ecran.innerHTML = `
-      <div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Retour</button>
+      <div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Retour</button>
         <select id="repas-choix" aria-label="Repas">${REPAS.map((r) => `<option value="${r.id}" ${r.id === repas ? "selected" : ""}>${r.nom}</option>`).join("")}</select></div>
       <input id="q" type="search" placeholder="Rechercher un aliment (ex : pomme, riz cuit…)" autocomplete="off" enterkeyhint="search">
-      <div class="ligne" style="margin:10px 0">
+      <div class="ligne" style="margin:12px 0">
         <button class="bouton petit" id="btn-scan" style="flex:1">${I("barcode", 18)} Scanner un code-barres</button>
         <button class="bouton petit secondaire" id="btn-rapide" style="flex:1">${I("bolt", 18)} Calories rapides</button>
       </div>
@@ -391,7 +391,7 @@
       };
     };
     const vueOnglets = () => {
-      const onglets = `<div class="segment" style="margin-bottom:10px">
+      const onglets = `<div class="segment" style="margin-bottom:12px">
         <button data-onglet-l="recents" class="${onglet === "recents" ? "actif" : ""}">${I("history", 18)} Récents</button>
         <button data-onglet-l="favoris" class="${onglet === "favoris" ? "actif" : ""}">${I("star", 18)} Favoris</button>
         <button data-onglet-l="plats" class="${onglet === "plats" ? "actif" : ""}">${I("chef-hat", 18)} Mes plats</button></div>`;
@@ -410,7 +410,7 @@
       let erreur = null;
       if (!plats) { try { plats = await P.lister(); } catch (e) { erreur = e; } }
       if (onglet !== "plats" || !zone()) return;
-      const creer = `<button class="bouton petit" id="btn-plat-nouveau" style="margin-bottom:10px">${I("plus", 18)} Créer un plat maison</button>`;
+      const creer = `<button class="bouton petit" id="btn-plat-nouveau" style="margin-bottom:12px">${I("plus", 18)} Créer un plat maison</button>`;
       zone().innerHTML = onglets + creer + (erreur
         ? `<div class="alerte">Les plats maison ne sont pas encore activés dans la base.<br><span class="doux">${esc(erreur.message)}</span></div>`
         : plats.length ? plats.map((pl, k) => `<button class="resultat" data-plat="${k}">
@@ -457,7 +457,7 @@
       const choix = [[al.portion_label || "1 portion", al.portion_g], ["½ " + (al.portion_label || "portion").replace(/^1 /, "").replace(/ \(.*\)$/, ""), al.portion_g / 2], ["2 × " + (al.portion_label || "portion").replace(/^1 /, "").replace(/ \(.*\)$/, ""), al.portion_g * 2], [label100, 100]]
         .filter(([, v], i, t) => v > 0 && t.findIndex((x) => x[1] === v) === i);
       ecran.innerHTML = `
-        <div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Retour</button><span></span></div>
+        <div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Retour</button><span></span></div>
         <div class="carte">
           <h3>${esc(al.nom)}</h3>
           <div class="doux">Pour ${label100} : <b>${kcalFmt(al.kcal100)} kcal</b> · Protéines ${dec(al.prot100)} g · Glucides ${dec(al.gluc100)} g · Lipides ${dec(al.lip100)} g</div>
@@ -466,10 +466,10 @@
         <div class="carte">
           <label>Quantité</label>
           <div class="puces">${choix.map(([l, v]) => `<button type="button" class="badge" data-g="${v}">${esc(l)}${l === label100 ? "" : " · " + qteTexte(Math.round(v), liq)}</button>`).join("")}</div>
-          <div class="ligne" style="margin-top:10px"><input id="grammes" type="number" min="0" max="5000" step="any" inputmode="decimal" value="${Math.round(g)}" aria-label="Quantité">${liq
+          <div class="ligne" style="margin-top:12px"><input id="grammes" type="number" min="0" max="5000" step="any" inputmode="decimal" value="${Math.round(g)}" aria-label="Quantité">${liq
             ? `<select id="unite-qte" style="width:auto;flex:none" aria-label="Unité">${UNITES_LIQ.map(([u]) => `<option value="${u}">${u}</option>`).join("")}</select>`
             : `<span style="flex:none">g</span>`}</div>
-          ${liq ? `<p class="doux" style="margin:4px 0 0;font-size:.8rem">Liquide : 1 L = 100 cl = 1000 ml.</p>` : ""}
+          ${liq ? `<p class="doux" style="margin:4px 0 0;font-size:.8125rem">Liquide : 1 L = 100 cl = 1000 ml.</p>` : ""}
           <div class="grand centre" id="kcal-calc" style="margin-top:12px"></div>
           <div class="doux centre" id="macros-calc"></div>
           <label>Repas</label>
@@ -525,7 +525,7 @@
   function saisieRapide(repas, nom = "", kcal = "") {
     const { ecran, esc } = A();
     ecran.innerHTML = `
-      <div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Retour</button><span></span></div>
+      <div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Retour</button><span></span></div>
       <form class="carte" id="f-rapide">
         <h3 class="titre-ico">${I("bolt")} Calories rapides</h3>
         <p class="doux" style="margin-top:0">Pour un plat dont tu connais les calories (étiquette, restaurant…).</p>
@@ -554,7 +554,7 @@
     zone.innerHTML = `<div class="scan"><video id="video-scan" playsinline muted></video><div class="scan-cadre"></div>
       <button class="bouton petit secondaire" id="stop-scan" style="margin-top:8px">Annuler</button>
       <details style="margin-top:8px"><summary class="doux">Saisir le code à la main</summary>
-        <div class="ligne" style="margin-top:6px"><input id="code-main" inputmode="numeric" placeholder="3017620422003"><button class="bouton petit" id="ok-code" style="flex:none">OK</button></div></details></div>`;
+        <div class="ligne" style="margin-top:8px"><input id="code-main" inputmode="numeric" placeholder="3017620422003"><button class="bouton petit" id="ok-code" style="flex:none">OK</button></div></details></div>`;
     const fini = (code) => { arreterScan(); zone.innerHTML = ""; surCode(code); };
     A().$("#stop-scan").onclick = () => { arreterScan(); zone.innerHTML = ""; };
     A().$("#ok-code").onclick = () => { const c = A().$("#code-main").value.replace(/\D/g, ""); if (c.length >= 8) fini(c); };

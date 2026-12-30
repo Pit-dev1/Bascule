@@ -226,7 +226,7 @@
   async function importer(fichier, retour) {
     const { ecran, esc } = A();
     vue.retour = retour || "#placard";
-    ecran.innerHTML = `<div class="carte" style="text-align:center;padding:28px 14px">
+    ecran.innerHTML = `<div class="carte" style="text-align:center;padding:28px 16px">
       <div class="charge-ticket">${I("receipt", 40)}</div>
       <p style="margin:12px 0 4px"><b>${esc(fichier.name || "Ticket")}</b></p>
       <p class="doux" id="progres-ticket" style="margin:0">Lecture…</p></div>`;
@@ -260,7 +260,7 @@
     try { deja = (await DB.listerTickets(r.date || aujourdhui())).some((t) => t.date === (r.date || aujourdhui()) && Math.abs(t.total - r.total) < 0.01); } catch (e) { /* table absente */ }
 
     ecran.innerHTML = `<a class="lien-retour" href="${vue.retour}">${I("arrow-back-up", 18)} Annuler</a>
-      <div class="carte" style="margin-top:10px">
+      <div class="carte" style="margin-top:12px">
         <h2 style="margin:0 0 4px">Vérifie ton ticket</h2>
         <p class="doux" style="margin:0">${r.articles.length} article${r.articles.length > 1 ? "s" : ""} lu${r.articles.length > 1 ? "s" : ""}, dont <b>${reconnus.length}</b> reconnu${reconnus.length > 1 ? "s" : ""} dans le livre de recettes. Corrige si besoin : l'appli retiendra tes corrections pour les prochains tickets.</p>
       </div>
@@ -270,7 +270,7 @@
       ${autres.length ? `<details class="carte" ${reconnus.length ? "" : "open"}><summary><b>Autres articles (${autres.length})</b> <span class="doux">pas dans le livre de recettes</span></summary>${autres.map(([x, i]) => ligne(x, i)).join("")}</details>` : ""}
       ${r.remises.length ? `<p class="doux" style="margin:0 4px 12px">Remises : ${r.remises.map((x) => `${esc(x.libelle)} (${euros(x.prix)})`).join(", ")}</p>` : ""}
       <div class="carte">
-        <div class="ligne" style="gap:10px">
+        <div class="ligne" style="gap:12px">
           <div style="flex:1"><label>Date</label><input type="date" id="t-date" value="${r.date || aujourdhui()}"></div>
           <div style="flex:1"><label>Total (€)</label><input type="number" id="t-total" step="0.01" min="0" inputmode="decimal" value="${r.total.toFixed(2)}"></div>
         </div>

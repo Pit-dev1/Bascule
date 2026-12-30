@@ -129,7 +129,7 @@
       ]});
       const etir = parGroupe("etirement").slice(0, 3);
       if (etir.length) base.blocs.push({ titre: "Mobilité (facultatif, 5 min)", type: "retour", items: etir.map((e) => item(e, "30 s", null, 30)) });
-      if (options.cardioFait?.minutes) base.conseils.push(`Séance libre enregistrée : ${options.cardioFait.libelle}. Bravo !`);
+      if (options.cardioFait?.minutes) base.conseils.push(`Séance libre enregistrée : ${options.cardioFait.libelle}.`);
       base.dureeEstimee = 20;
       return base;
     }

@@ -272,7 +272,7 @@
       ${jauge("Produits sucrés", j.sucre, Math.max(1, j.kcal * 0.1), "kcal", "moins")}
       ${j.conseils.length ? `<h4 style="margin:12px 0 4px">Conseils</h4>${j.conseils.map((t) => `<div class="analyse-point moins">${I("bulb", 16)}<span>${esc(t)}</span></div>`).join("")}`
         : `<div class="analyse-point plus">${I("check", 16)}<span>Journée bien équilibrée, continue comme ça.</span></div>`}
-      <a class="bouton petit secondaire" href="#analyse" style="margin-top:10px">${I("calendar-week", 18)} Ma semaine en un coup d'œil</a>
+      <a class="bouton petit secondaire" href="#analyse" style="margin-top:12px">${I("calendar-week", 18)} Ma semaine en un coup d'œil</a>
     </div>`;
   }
   function brancher(racine, analyse) {
@@ -285,7 +285,7 @@
   // ---------------- Écran « Ma semaine en un coup d'œil » ----------------
   async function ecranSemaine() {
     const { ecran, aujourdhui, ajouterJours, dateFr } = A();
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 10px"><a class="bouton petit secondaire lien-retour" href="#repas" style="flex:none">‹ Retour</a><b>Analyse de la semaine</b><span></span></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 12px"><a class="bouton petit secondaire lien-retour retour-page" tabindex="-1" aria-hidden="true" href="#repas" style="flex:none">‹ Retour</a><b>Analyse de la semaine</b><span></span></div>
       <p class="doux centre">Analyse en cours…</p>`;
     const fin = aujourdhui(), debut = ajouterJours(fin, -6);
     let entrees;
@@ -314,7 +314,7 @@
     const top = Object.entries(compte).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const moy = (k) => notes.length ? notes.reduce((t, j) => t + (j.a[k] || 0), 0) / notes.length : 0;
     const prot = notes[0]?.a.protCible;
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 10px"><a class="bouton petit secondaire lien-retour" href="#repas" style="flex:none">‹ Retour</a><b>Analyse de la semaine</b><span></span></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 12px"><a class="bouton petit secondaire lien-retour retour-page" tabindex="-1" aria-hidden="true" href="#repas" style="flex:none">‹ Retour</a><b>Analyse de la semaine</b><span></span></div>
       ${moyenne == null ? `<div class="carte"><p class="doux" style="margin:0">Aucun repas noté ces 7 derniers jours.</p></div>` : `
       <div class="carte analyse-carte">
         <div class="ligne"><h3 style="margin:0">Note moyenne</h3>${pastille({ note: moyenne, niveau: niveau(moyenne) })}</div>
@@ -334,7 +334,7 @@
       <div class="carte">
         <h3 style="margin-top:0">À travailler en priorité</h3>
         ${top.length ? top.map(([t, n]) => `<div class="analyse-point moins">${I("bulb", 16)}<span><b>${t}</b> : ${n} jour${n > 1 ? "s" : ""} sur ${notes.length}</span></div>`).join("")
-          : `<div class="analyse-point plus">${I("check", 16)}<span>Rien qui revient souvent : belle semaine !</span></div>`}
+          : `<div class="analyse-point plus">${I("check", 16)}<span>Rien qui revient souvent cette semaine</span></div>`}
       </div>`}
       <p class="doux centre" style="font-size:.75rem">Analyse indicative calculée par l'appli (familles d'aliments Ciqual, recettes de Ma semaine).<br>Elle ne remplace pas l'avis d'un médecin ou d'un diététicien.</p>`;
     A().$$("[data-date]").forEach((b) => (b.onclick = () => { window.EcranRepas.ouvrirJour(b.dataset.date); }));

@@ -51,11 +51,11 @@
     let enCours = null;   // résultats de recherche affichés
     window.scrollTo(0, 0);
     ecran.innerHTML = `
-      <div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Retour</button><b>${plat ? "Modifier le plat" : "Nouveau plat maison"}</b><span></span></div>
+      <div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Retour</button><b>${plat ? "Modifier le plat" : "Nouveau plat maison"}</b><span></span></div>
       <div class="carte">
         <label for="p-nom">Nom du plat</label>
         <input id="p-nom" placeholder="Ex : chili con carne du dimanche" value="${esc(p.nom)}" autocomplete="off">
-        <p class="doux" style="margin:8px 0 0;font-size:.85rem">Note tout ce qui va dans la marmite, avec les quantités pesées (crues). L'huile et le beurre comptent aussi.</p>
+        <p class="doux" style="margin:8px 0 0;font-size:.8125rem">Note tout ce qui va dans la marmite, avec les quantités pesées (crues). L'huile et le beurre comptent aussi.</p>
       </div>
       <div class="carte">
         <h3 class="titre-ico" style="margin-top:0">${I("chef-hat")} Ingrédients</h3>
@@ -70,7 +70,7 @@
         <h3 style="margin-top:0">Une fois cuit</h3>
         <label for="p-poids">Poids du plat cuit (g)</label>
         <input id="p-poids" type="number" min="0" max="50000" inputmode="decimal" value="${p.poids_cuit || ""}">
-        <p class="doux" style="margin:4px 0 0;font-size:.85rem">Pèse la casserole pleine, puis enlève le poids de la casserole vide. La cuisson fait perdre ou prendre de l'eau (pâtes, riz, viande) : ce poids rend le calcul juste. Laisse vide si tu ne l'as pas pesé : on prend le poids des ingrédients.</p>
+        <p class="doux" style="margin:4px 0 0;font-size:.8125rem">Pèse la casserole pleine, puis enlève le poids de la casserole vide. La cuisson fait perdre ou prendre de l'eau (pâtes, riz, viande) : ce poids rend le calcul juste. Laisse vide si tu ne l'as pas pesé : on prend le poids des ingrédients.</p>
         <label for="p-parts">Nombre de parts (facultatif)</label>
         <input id="p-parts" type="number" min="0" max="50" inputmode="numeric" value="${p.parts || ""}" placeholder="Ex : 4">
       </div>
@@ -91,7 +91,7 @@
       $("#p-total").innerHTML = p.ingredients.length
         ? `<div class="doux">Pour 100 g de plat</div><div class="grand">${nb(t.kcal100)} kcal</div>
            <div class="doux" style="margin-top:2px">Protéines ${dec(t.prot100)} g · Glucides ${dec(t.gluc100)} g · Lipides ${dec(t.lip100)} g</div>
-           <div class="kcal-ligne" style="margin-top:10px"><span><b>${nb(t.kcal)}</b><br>kcal en tout</span><span><b>${nb(t.poids)} g</b><br>${p.poids_cuit ? "cuit" : "ingrédients"}</span>${part ? `<span><b>${nb(part)} g</b><br>${nb((t.kcal * part) / t.poids)} kcal la part</span>` : ""}</div>`
+           <div class="kcal-ligne" style="margin-top:12px"><span><b>${nb(t.kcal)}</b><br>kcal en tout</span><span><b>${nb(t.poids)} g</b><br>${p.poids_cuit ? "cuit" : "ingrédients"}</span>${part ? `<span><b>${nb(part)} g</b><br>${nb((t.kcal * part) / t.poids)} kcal la part</span>` : ""}</div>`
         : `<div class="doux">Ajoute les ingrédients : les calories du plat s'affichent ici.</div>`;
     };
     const liste = () => {
