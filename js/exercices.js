@@ -137,8 +137,8 @@ window.EXERCICES = [
     consigne: "Avant-bras et genoux au sol, corps aligné." },
   { id: "planche", nom: "Planche", groupe: "gainage", lieux: ["maison","salle"], materiel: ["tapis_sol"], impact: "faible", niveau: [3,4], eviter: ["epaules","dos"], mesure: "temps",
     consigne: "Sur avant-bras et pointes de pieds, ne pas creuser le dos." },
-  { id: "pallof", nom: "Pallof press (anti-rotation)", groupe: "gainage", lieux: ["maison","salle"], materiel: ["elastiques"], impact: "faible", niveau: [1,4], eviter: [], mesure: "reps",
-    consigne: "Élastique sur le côté, pousser les mains devant sans laisser le buste tourner." },
+  { id: "pallof", cotes: true, nom: "Pallof press (anti-rotation)", groupe: "gainage", lieux: ["maison","salle"], materiel: ["elastiques"], impact: "faible", niveau: [1,4], eviter: [], mesure: "reps",
+    consigne: "Élastique fixé sur le côté, pousser les mains devant sans laisser le buste tourner. Se retourner pour faire l'autre côté." },
 
   // ---------------- CARDIO (endurance) ----------------
   { id: "marche_ext", nom: "Marche active dehors", groupe: "cardio", lieux: ["maison","salle"], materiel: ["exterieur"], impact: "faible", niveau: [0,4], eviter: [], mesure: "temps",
