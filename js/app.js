@@ -18,10 +18,10 @@
   const JOURS_COURTS = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
   const LIMITATIONS = { genoux: "Genoux", dos: "Dos", epaules: "Épaules", poignets: "Poignets" };
   const NIVEAUX = {
-    sedentaire: "Sédentaire — je ne fais pas de sport",
-    debutant: "Débutant — je marche / bouge un peu",
-    intermediaire: "Intermédiaire — sport 1-2 fois/semaine",
-    confirme: "Confirmé — sport régulier",
+    sedentaire: "Sédentaire : je ne fais pas de sport",
+    debutant: "Débutant : je marche / bouge un peu",
+    intermediaire: "Intermédiaire : sport 1-2 fois/semaine",
+    confirme: "Confirmé : sport régulier",
   };
 
   // ---------------- Petits outils ----------------
@@ -145,9 +145,9 @@
   // profils.modules vide (pas encore choisi, ou base pas à jour) = tout est affiché.
   const MODULES = [
     { id: "poids", icone: "scale", titre: "Suivre mon poids", info: "Pesées, courbe, objectif de poids", t: "t-indigo" },
-    { id: "sport", icone: "run", titre: "Bouger plus", info: "Séances guidées, pas, montre Garmin", t: "t-ciel" },
-    { id: "repas", icone: "chef-hat", titre: "Avoir mes menus tout prêts", info: "Menus de la semaine, courses, placard", t: "t-orange" },
-    { id: "cal", icone: "flame", titre: "Compter mes calories", info: "Journal des repas, code-barres, objectif du jour", t: "t-rose" },
+    { id: "sport", icone: "run", titre: "Bouger plus", info: "Séances guidées, pas, montre Garmin", t: "t-indigo" },
+    { id: "repas", icone: "chef-hat", titre: "Avoir mes menus tout prêts", info: "Menus de la semaine, courses, placard", t: "t-indigo" },
+    { id: "cal", icone: "flame", titre: "Compter mes calories", info: "Journal des repas, code-barres, objectif du jour", t: "t-indigo" },
   ];
   const modulesChoisis = (p = etat.profil) => Array.isArray(p?.modules) && p.modules.length ? p.modules : MODULES.map((m) => m.id);
   const mod = (id, p) => modulesChoisis(p).includes(id);
@@ -177,7 +177,7 @@
   function majEntete(page) {
     const onglet = ONGLET_DE(page), p = etat.profil;
     const titre = document.getElementById("titre-appli"), sur = document.getElementById("sur-titre");
-    if (onglet === "accueil") { titre.textContent = `Bonjour ${p.prenom || ""}`.trim(); sur.textContent = dateFr(aujourdhui(), { weekday: "long", day: "numeric", month: "long" }); }
+    if (onglet === "accueil") { titre.textContent = "Aujourd'hui"; sur.textContent = dateFr(aujourdhui(), { weekday: "long", day: "numeric", month: "long" }); }
     else {
       titre.textContent = TITRES[onglet];
       if (onglet === "profil") sur.innerHTML = `<a href="#accueil" class="lien-retour">‹ Aujourd'hui</a>`;
@@ -256,10 +256,13 @@
 
   // Glisser le doigt depuis le bord gauche de l'écran vers la droite = retour
   const indic = document.getElementById("indic-retour");
+  // Vitesse du doigt (px/s) sur les 80 dernières ms, et distance qu'il parcourrait sur sa lancée
+  const vitesse = (h) => { const b = h[h.length - 1], a = h.find((p) => b.t - p.t < 80) || b; return b.t > a.t ? ((b.v - a.v) / (b.t - a.t)) * 1000 : 0; };
+  const lancee = (v) => (v / 1000) * 0.995 / (1 - 0.995);
   const BORD = 30, SEUIL = () => Math.min(110, window.innerWidth * 0.3);
   let geste = null;
   function poserGeste(dx, anim) {
-    const t = anim ? "transform .18s ease, opacity .18s ease" : "none";
+    const t = anim ? "transform .22s cubic-bezier(.22, 1, .36, 1), opacity .22s cubic-bezier(.22, 1, .36, 1)" : "none";
     ecran.style.transition = indic.style.transition = t;
     ecran.style.transform = dx ? `translateX(${dx}px)` : "";
     document.documentElement.classList.toggle("glisse-retour", !!dx);
@@ -273,7 +276,7 @@
     if (e.touches.length !== 1 || e.touches[0].clientX > BORD) return;
     if (document.body.classList.contains("sans-entete") || !document.getElementById("feuille-ajout").hidden) return;
     const cible = cibleRetour();
-    if (cible) geste = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, sens: null, cible };
+    if (cible) geste = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, sens: null, cible, h: [{ v: 0, t: e.timeStamp }] };
   }, { passive: true });
   document.addEventListener("touchmove", (e) => {
     if (!geste) return;
@@ -285,13 +288,16 @@
     }
     e.preventDefault();                                  // la page ne défile pas pendant le geste
     geste.dx = Math.max(0, dx);
+    geste.h.push({ v: dx, t: e.timeStamp }); if (geste.h.length > 12) geste.h.shift();
     poserGeste(geste.dx * 0.85, false);
   }, { passive: false });
   function finGeste() {
     if (!geste) return;
     const g = geste; geste = null;
     if (g.sens !== "h") return;
-    if (g.dx < SEUIL()) { poserGeste(0, true); return; }
+    // un petit coup rapide suffit ; revenir en arrière avant de lâcher annule
+    const v = g.dx && g.h.length ? vitesse(g.h) : 0;
+    if (v < -200 || g.dx + lancee(v) < SEUIL()) { poserGeste(0, true); return; }
     poserGeste(window.innerWidth * 0.5, true);
     ecran.style.opacity = "0.3";
     setTimeout(() => {
@@ -419,13 +425,13 @@
         <div style="flex:1;min-width:0"><div class="doux">Objectif du jour</div><div class="moyen">…</div></div>
       </a>`,
       pas: mSport && `<a class="carte carte-lien petite-carte" href="${lienMontre}"${montreReliee(p) ? " data-synchro" : ""}>
-          <div class="ligne-ico"><div class="ico-tuile petite t-ciel">${I("walk", 20)}</div><div><div class="doux">Pas</div><b>${sante?.pas ? Number(sante.pas).toLocaleString("fr-FR") : "—"}</b></div></div>
+          <div class="ligne-ico"><div class="ico-tuile petite t-indigo">${I("walk", 20)}</div><div><div class="doux">Pas</div><b>${sante?.pas ? Number(sante.pas).toLocaleString("fr-FR") : "—"}</b></div></div>
           <div class="mini-barre"><div style="width:${Math.min(100, ((sante?.pas || 0) / objPas) * 100)}%"></div></div>
           <div class="doux" style="margin-top:4px">${sante?.pas ? `objectif ${objPas.toLocaleString("fr-FR")}` : montreReliee(p) ? "synchroniser la montre" : "relier ma montre"}</div>
         </a>`,
       poids: mPoids && `<a class="carte carte-lien petite-carte" href="#poids">
           <div class="ligne-ico"><div class="ico-tuile petite t-indigo">${I("scale", 20)}</div><div><div class="doux">Poids</div><b>${nb(s.actuel)} kg</b></div></div>
-          ${dPoids == null ? `<div class="doux" style="margin-top:10px">objectif ${nb(s.objectif)} kg</div>` : `<div class="${dPoids <= 0 ? "vert-gras" : "orange-gras"}">${dPoids <= 0 ? "▼" : "▲"} ${nb(Math.abs(dPoids))} kg</div>`}
+          ${dPoids == null ? `<div class="doux" style="margin-top:12px">objectif ${nb(s.objectif)} kg</div>` : `<div class="${dPoids <= 0 ? "vert-gras" : "orange-gras"}">${dPoids <= 0 ? "▼" : "▲"} ${nb(Math.abs(dPoids))} kg</div>`}
           <div class="doux" style="margin-top:2px">${peseeAujourdhui ? "pesée à faire ce matin" : der.date === auj ? "pesé aujourd'hui" : "depuis la pesée d'avant"}</div>
         </a>`,
       ...((mRepas || mCal) ? window.Coach.blocs() : {}),
@@ -449,7 +455,7 @@
     }
     ecran.innerHTML = `${html}
       <div class="carte message-jour" id="message-jour" hidden></div>
-      <button class="lien centre" id="perso-accueil" style="display:block;margin:14px auto 0">${I("settings", 16)} Personnaliser cet écran</button>`;
+      <button class="lien centre" id="perso-accueil" style="display:block;margin:16px auto 0">${I("settings", 16)} Personnaliser cet écran</button>`;
     $("#perso-accueil").onclick = () => personnaliserAccueil(blocs);
 
     $("#peser") && ($("#peser").onclick = () => window.Ajout.pesee());
@@ -478,11 +484,11 @@
     const dispo = pref.ordre.filter((id) => blocs[id]);
     const dessiner = () => {
       const liste = pref.ordre.filter((id) => blocs[id]);
-      ecran.innerHTML = `<h2 style="margin-top:10px">Personnaliser Aujourd'hui</h2>
-        <p class="doux" style="margin:0 4px 10px">Choisis les cartes à afficher et leur ordre. Les objectifs décochés (Moi › Mes objectifs) n'apparaissent pas ici.</p>
+      ecran.innerHTML = `<h2 style="margin-top:12px">Personnaliser Aujourd'hui</h2>
+        <p class="doux" style="margin:0 4px 12px">Choisis les cartes à afficher et leur ordre. Les objectifs décochés (Moi › Mes objectifs) n'apparaissent pas ici.</p>
         <div class="carte">${liste.map((id, i) => {
           const vu = !pref.caches.includes(id);
-          return `<div class="entree"><label style="flex:1;display:flex;gap:10px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-voir="${id}" ${vu ? "checked" : ""} style="width:22px;height:22px;flex:none"> ${CARTES_ACCUEIL[id]}</label>
+          return `<div class="entree"><label style="flex:1;display:flex;gap:12px;align-items:center;margin:0;font-weight:600"><input type="checkbox" data-voir="${id}" ${vu ? "checked" : ""} style="width:22px;height:22px;flex:none"> ${CARTES_ACCUEIL[id]}</label>
             <button class="echanger" data-monter="${id}" aria-label="Monter ${CARTES_ACCUEIL[id]}" ${i === 0 ? "disabled" : ""}>↑</button>
             <button class="echanger" data-descendre="${id}" aria-label="Descendre ${CARTES_ACCUEIL[id]}" ${i === liste.length - 1 ? "disabled" : ""}>↓</button></div>`;
         }).join("")}</div>
@@ -513,9 +519,10 @@
   function anneauHero(part, valeur, legende) {
     const C2 = 2 * Math.PI * 46, d = (C2 * Math.max(0, Math.min(1, part))).toFixed(1);
     return `<svg viewBox="0 0 112 112" role="img" aria-label="${esc(valeur)} ${esc(legende)}">
-      <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="11"/>
-      ${part > 0 ? `<circle cx="56" cy="56" r="46" fill="none" stroke="${part > 1 ? "#fca5a5" : "#FF6B5A"}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${d} ${C2.toFixed(1)}" transform="rotate(-90 56 56)"/>` : ""}
-      <text x="56" y="55" text-anchor="middle" fill="#fff" font-size="23" font-weight="800">${esc(valeur)}</text>
+      <circle cx="56" cy="56" r="46" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="8"/>
+      ${part > 0 ? `<circle cx="56" cy="56" r="46" fill="none" stroke="${part > 1 ? "#fca5a5" : "#B9D6F2"}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${d} ${C2.toFixed(1)}" transform="rotate(-90 56 56)"/>` : ""}
+      ${part > 0 ? `<circle cx="56" cy="10" r="7" fill="#FF6B5A" transform="rotate(${(360 * Math.min(1, part)).toFixed(1)} 56 56)"/>` : ""}
+      <text x="56" y="55" text-anchor="middle" fill="#fff" font-size="23" font-weight="600">${esc(valeur)}</text>
       <text x="56" y="73" text-anchor="middle" fill="#B9D6F2" font-size="10.5">${esc(legende)}</text></svg>`;
   }
 
@@ -576,17 +583,17 @@
       if (!fait && !sansRepas) actions = prevu && !prevu.aucun && !prevu.dehors
         ? `<button class="bouton petit" data-mange="${r.id}">${I("check", 16)} J'ai mangé ça</button>${mCal ? `<button class="bouton petit secondaire" data-ajout="${r.id}">Autre chose</button>` : ""}`
         : mCal ? `<button class="bouton petit secondaire" data-ajout="${r.id}">${I("plus", 16)} Noter</button>` : "";
-      etapes.push(etape(fait ? "check" : r.icone, fait ? "t-vert" : "t-orange", quand, quoi, info, actions, fait));
+      etapes.push(etape(fait ? "check" : r.icone, fait ? "t-vert" : "t-indigo", quand, quoi, info, actions, fait));
       if (mSport && (r.id === "collation" || (r.id === "dejeuner" && !plan?.some((x) => x.type === "collation") && !entrees.some((e) => e.repas === "collation")))) etapes.push(etapeSeance());
     });
     function etapeSeance() {
-      if (faite) return etape("check", "t-vert", "Séance", "Séance terminée, bravo !", `${faite.duree_min || "?"} min${prochaine ? ` · prochaine ${dateFr(prochaine.date, { weekday: "long" })}` : ""}`, "", true);
+      if (faite) return etape("check", "t-vert", "Séance", "Séance terminée", `${faite.duree_min || "?"} min${prochaine ? ` · prochaine ${dateFr(prochaine.date, { weekday: "long" })}` : ""}`, "", true);
       if (seance.type === "repos") return etape("zzz", "t-gris", "Séance", "Récupération", prochaine ? `Prochaine : ${dateFr(prochaine.date, { weekday: "long" })} · ${esc(prochaine.s.titre)}` : "Une marche tranquille fait du bien.", "");
       return etape("barbell", "t-indigo", "Séance · " + (seance.lieu === "salle" ? "en salle" : "à la maison"), esc(seance.titre), `≈ ${seance.dureeEstimee} min`, `<button class="bouton petit" id="lancer">${I("player-play", 16)} Démarrer</button><a class="bouton petit secondaire" href="#sport">Voir</a>`);
     }
     const pr = window.EcranMenus.aDesPreferences();
-    const invitation = !mRepas ? "" : !pr ? `<a class="menu-ligne" href="#menus" style="border-top:1px solid var(--bord);margin:12px -14px -14px;padding:12px 14px"><span class="menu-icone">${I("chef-hat", 20)}</span><span style="flex:1"><b>Des menus prêts pour chaque jour</b><br><span class="doux">Réponds au questionnaire de goûts (2 min)</span></span><span class="doux">›</span></a>`
-      : !plan ? `<a class="menu-ligne" href="#menus-semaine" style="border-top:1px solid var(--bord);margin:12px -14px -14px;padding:12px 14px"><span class="menu-icone">${I("calendar-week", 20)}</span><span style="flex:1"><b>Préparer mes menus de la semaine</b><br><span class="doux">L'appli choisit les recettes à tes calories</span></span><span class="doux">›</span></a>` : "";
+    const invitation = !mRepas ? "" : !pr ? `<a class="menu-ligne" href="#menus" style="border-top:1px solid var(--bord);margin:12px -16px -16px;padding:12px 16px"><span class="menu-icone">${I("chef-hat", 20)}</span><span style="flex:1"><b>Des menus prêts pour chaque jour</b><br><span class="doux">Réponds au questionnaire de goûts (2 min)</span></span><span class="doux">›</span></a>`
+      : !plan ? `<a class="menu-ligne" href="#menus-semaine" style="border-top:1px solid var(--bord);margin:12px -16px -16px;padding:12px 16px"><span class="menu-icone">${I("calendar-week", 20)}</span><span style="flex:1"><b>Préparer mes menus de la semaine</b><br><span class="doux">L'appli choisit les recettes à tes calories</span></span><span class="doux">›</span></a>` : "";
     if ($("#frise")) $("#frise").innerHTML = etapes.join("") + invitation;
 
     $("#lancer") && ($("#lancer").onclick = () => { etat.seanceGuidee = seance; location.hash = "#guidee"; });
@@ -605,7 +612,7 @@
     let msg = null;
     if (mCal && !sansRepas && h >= 21 && nbRepas < 3) msg = "N'oublie pas de noter ton dîner pour garder un bilan juste.";
     else if (!mSport) msg = null;
-    else if (faite) msg = "Séance faite, bravo. Pense à bien t'hydrater et à manger des protéines ce soir.";
+    else if (faite) msg = "Séance faite. Pense à bien t'hydrater et à manger des protéines ce soir.";
     else if (seance.type === "repos" && !peseeAujourdhui) msg = endSem < 150 ? `Jour de repos. ${150 - endSem} min d'endurance restent pour atteindre 150 min cette semaine : une marche de ${Math.min(30, 150 - endSem)} min aiderait.` : "Objectif d'endurance de la semaine atteint. Profite de ta journée de récupération.";
     if (msg) { $("#message-jour").textContent = msg; $("#message-jour").hidden = false; }
   }
@@ -619,7 +626,7 @@
       <div class="carte"><h3>Calories de la semaine</h3><div id="barres-kcal" class="doux">Chargement…</div></div>
       <div class="carte"><h3>Ma régularité (13 semaines)</h3><div id="calendrier" class="doux">Chargement…</div></div>
       <div class="carte"><h3>Séries et étapes</h3><div id="series"></div>
-        <div class="badges" style="margin-top:10px">${gagnes.map((b) => `<span class="badge gagne">${b.nom}</span>`).join("")}
+        <div class="badges" style="margin-top:12px">${gagnes.map((b) => `<span class="badge gagne">${b.nom}</span>`).join("")}
         ${bg.find((b) => !b.ok) ? `<span class="badge prochain">prochain : ${bg.find((b) => !b.ok).nom}</span>` : ""}</div>
       </div>`;
     remplirRegularite(s);
@@ -648,14 +655,14 @@
       const lettres = ["L", "M", "M", "J", "V", "S", "D"];
       const barres = sem.map((j, i) => {
         const v = kcalJour[j] || 0, hh = Math.max(v ? 3 : 0, 130 - yv(v));
-        const coul = j === auj ? "var(--principal-clair)" : v > objectifKcal ? "var(--accent)" : "var(--principal)";
-        return `<rect x="${8 + i * 46}" y="${130 - hh}" width="32" height="${hh}" rx="6" fill="${coul}"/>
-          <text x="${24 + i * 46}" y="148" text-anchor="middle" font-size="12" fill="var(--doux)" ${j === auj ? 'font-weight="700"' : ""}>${lettres[i]}</text>`;
+        const coul = v > objectifKcal ? "#e08a00" : "var(--principal)";
+        return `<rect x="${8 + i * 46}" y="${130 - hh}" width="32" height="${hh}" rx="6" fill="${coul}" ${j === auj ? "" : 'opacity=".35"'}/>${j === auj ? `<circle cx="${24 + i * 46}" cy="157" r="3.5" fill="var(--accent)"/>` : ""}
+          <text x="${24 + i * 46}" y="148" text-anchor="middle" font-size="12" fill="var(--doux)" ${j === auj ? 'font-weight="600"' : ""}>${lettres[i]}</text>`;
       }).join("");
       const dessus = sem.filter((j) => j < auj && kcalJour[j] > objectifKcal).length;
-      $("#barres-kcal").innerHTML = `<svg viewBox="0 0 330 155" class="svg-large" role="img" aria-label="Calories mangées chaque jour de la semaine">
-        <line x1="0" y1="${yv(objectifKcal)}" x2="330" y2="${yv(objectifKcal)}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 4"/>
-        <text x="328" y="${yv(objectifKcal) - 5}" text-anchor="end" font-size="11" fill="var(--accent-texte)">objectif ${objectifKcal.toLocaleString("fr-FR")}</text>${barres}</svg>
+      $("#barres-kcal").innerHTML = `<svg viewBox="0 0 330 162" class="svg-large" role="img" aria-label="Calories mangées chaque jour de la semaine">
+        <line x1="0" y1="${yv(objectifKcal)}" x2="330" y2="${yv(objectifKcal)}" stroke="var(--doux)" stroke-width="1.5" stroke-dasharray="4 4"/>
+        <text x="328" y="${yv(objectifKcal) - 5}" text-anchor="end" font-size="11" fill="var(--doux)">objectif ${objectifKcal.toLocaleString("fr-FR")}</text>${barres}</svg>
         <div class="doux">${mS == null ? "Note tes repas pour voir ta semaine." : `Moyenne ${Math.round(mS).toLocaleString("fr-FR")} kcal/jour · ${dessus} jour${dessus > 1 ? "s" : ""} au-dessus de l'objectif`}</div>`;
     }
 
@@ -693,12 +700,14 @@
   // ================================================================
   function ecranPoids() {
     const p = etat.profil, s = stats();
+    // historique : les 10 dernières pesées, le reste sur demande
+    const cache = (i) => !etat.histTout && s.pts.length > 12 && i < s.pts.length - 10;
     const lignes = s.pts.map((pt, i) => {
       const prec = s.pts[i - 1];
       const sem = Math.floor(joursEntre(p.date_depart, pt.date) / 7);
       const dSem = prec ? pt.poids - prec.poids : 0;
       const dDep = pt.poids - s.depart;
-      return `<tr>
+      return `<tr${cache(i) ? " hidden" : ""}>
         <td>${pt.depart ? "Départ" : "S" + sem}<br><span class="doux">${dateFr(pt.date, { day: "2-digit", month: "2-digit", year: "2-digit" })}</span></td>
         <td><b>${nb(pt.poids)}</b>${pt.tour_taille ? `<br><span class="doux">${nb(pt.tour_taille, 0)} cm</span>` : ""}</td>
         <td class="${dSem < 0 ? "vert" : dSem > 0 ? "rouge" : ""}">${prec ? signe(dSem) : "—"}</td>
@@ -720,7 +729,8 @@
       </div>
 
       <h2>Courbe</h2>
-      <div class="carte"><div class="graphe"><canvas id="g-poids"></canvas></div></div>
+      <div class="carte"><div class="graphe"><canvas id="g-poids" role="img" aria-label="Courbe de poids en kilos, moyenne sur 7 jours"></canvas></div>
+        <div class="graphe-legende"><span><i></i>Moyenne 7 jours</span><span><i class="point"></i>Pesées</span><span><i class="auj"></i>Aujourd'hui</span><span><i class="but"></i>Objectif ${nb(s.objectif)} kg</span></div></div>
 
       <h2>Nouvelle pesée</h2>
       <form class="carte" id="f-pesee">
@@ -728,7 +738,7 @@
           <div><label>Date</label><input type="date" name="date" value="${aujourdhui()}" max="${aujourdhui()}" required></div>
           <div><label>Poids (kg)</label><input type="number" name="poids" step="0.1" min="30" max="400" inputmode="decimal" required placeholder="${nb(s.actuel)}"></div>
         </div>
-        <label>Tour de taille (cm) — facultatif</label>
+        <label>Tour de taille (cm), facultatif</label>
         <input type="number" name="tour_taille" step="0.5" min="40" max="250" inputmode="decimal">
         <button class="bouton">Enregistrer</button>
         <p class="doux" style="margin-bottom:0">Pèse-toi chaque matin, à jeun après être passé aux toilettes. D'un jour à l'autre le poids peut bouger de ±1 kg (eau, sel, repas de la veille) : c'est la moyenne sur 7 jours qui montre la vraie tendance.</p>
@@ -740,8 +750,10 @@
           <thead><tr><th>Sem.</th><th>Poids</th><th>vs pesée<br>préc.</th><th>vs<br>départ</th><th>IMC</th><th></th></tr></thead>
           <tbody>${lignes}</tbody>
         </table>
+        ${cache(0) ? `<button class="bouton secondaire" id="hist-tout">Voir les ${s.pts.length} pesées</button>` : ""}
       </div>`;
-    dessinerGraphe("g-poids", s, false);
+    dessinerGraphe("g-poids", s);
+    $("#hist-tout") && ($("#hist-tout").onclick = () => { etat.histTout = true; $("#hist-tout").remove(); $$("tr[hidden]").forEach((l) => (l.hidden = false)); });
 
     $("#f-pesee").onsubmit = async (e) => {
       e.preventDefault();
@@ -752,7 +764,7 @@
         await DB.ajouterPesee(d);
         etat.pesees = await DB.listerPesees();
         const ecart = s.actuel - d.poids;
-        toast(ecart > 0 ? `Bravo ! −${nb(ecart)} kg depuis la dernière pesée !` : ecart < 0 ? "Pesée enregistrée. Un jour ne fait pas la tendance (eau, sel) : c'est la moyenne sur 7 jours qui compte." : "Pesée enregistrée.");
+        toast(ecart > 0 ? `Pesée enregistrée : −${nb(ecart)} kg depuis la dernière` : ecart < 0 ? "Pesée enregistrée. Un jour ne fait pas la tendance (eau, sel) : c'est la moyenne sur 7 jours qui compte." : "Pesée enregistrée.");
         router();
       } catch (err) { toast("Erreur : " + err.message); }
     };
@@ -763,36 +775,41 @@
     }));
   }
 
-  function dessinerGraphe(id, s, mini) {
+  // Courbe : le trait = moyenne sur 7 jours (la vraie tendance), les petits points = chaque pesée,
+  // le point corail = aujourd'hui (dernière moyenne)
+  function dessinerGraphe(id, s) {
     if (!window.Chart) return;
-    const css = getComputedStyle(document.documentElement);
-    const coul = css.getPropertyValue("--principal").trim(), doux = css.getPropertyValue("--doux").trim(), bord = css.getPropertyValue("--bord").trim();
-    const data = s.pts.map((p) => ({ x: new Date(p.date + "T12:00:00").getTime(), y: p.poids }));
-    const debut = data[0].x, fin = Math.max(data[data.length - 1].x, s.dateObjectif && !mini ? Math.min(new Date(s.dateObjectif).getTime(), data[data.length - 1].x + 120 * 864e5) : 0);
-    const datasets = [{ label: "Poids", data, borderColor: coul, backgroundColor: coul + "22", fill: true, tension: 0.25, pointRadius: mini ? 0 : 4, borderWidth: 3 }];
-    if (mini === "accueil") {
-      const der = data[data.length - 1], finA = der.x + 42 * 864e5;
-      [5, 10].forEach((pc) => { const y = s.depart * (1 - pc / 100); if (y > s.objectif - 0.01 && y > s.actuel - 6) datasets.push({ label: `−${pc} %`, data: [{ x: debut, y }, { x: finA, y }], borderColor: "#818cf8", borderDash: [4, 4], pointRadius: 0, borderWidth: 1.5 }); });
-      if (s.rythme > 0.05) datasets.push({ label: "Tendance", data: [der, { x: finA, y: der.y - s.rythme * 6 }], borderColor: "#FF6B5A", borderDash: [3, 4], pointRadius: 0, borderWidth: 2 });
-      datasets[0].pointRadius = (c) => (c.dataIndex === data.length - 1 ? 5 : 0);
-      datasets[0].pointBackgroundColor = "#FF6B5A";
-    }
-    if (!mini) {
-      datasets.push({ label: "Objectif", data: [{ x: debut, y: s.objectif }, { x: fin, y: s.objectif }], borderColor: "#f59e0b", borderDash: [6, 6], pointRadius: 0, borderWidth: 2 });
-      if (s.rythme > 0.05 && fin > data[data.length - 1].x) {
-        const der = data[data.length - 1];
-        datasets.push({ label: "Tendance", data: [der, { x: fin, y: der.y - s.rythme * ((fin - der.x) / (7 * 864e5)) }], borderColor: doux, borderDash: [3, 4], pointRadius: 0, borderWidth: 1.5 });
-      }
-    }
+    const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+    const coul = v("--principal-texte"), doux = v("--doux"), bord = v("--bord"), accent = v("--accent"), carte = v("--carte");
+    const x = (d) => new Date(d + "T12:00:00").getTime();
+    const pesees = s.pts.map((p) => ({ x: x(p.date), y: p.poids }));
+    const moyenne = s.pts.map((p) => {
+      if (p.depart) return { x: x(p.date), y: p.poids };
+      const f = s.pts.filter((q) => !q.depart && q.date <= p.date && q.date > ajouterJours(p.date, -7));
+      return { x: x(p.date), y: f.reduce((t, q) => t + q.poids, 0) / f.length };
+    });
+    const debut = pesees[0].x, der = moyenne[moyenne.length - 1];
+    const fin = Math.max(der.x, s.dateObjectif ? Math.min(x(s.dateObjectif), der.x + 120 * 864e5) : 0);
+    const trait = { pointRadius: 0, pointHitRadius: 0 };
+    const datasets = [
+      { label: "Aujourd'hui", data: [der], pointRadius: 6, pointBackgroundColor: accent, pointBorderColor: carte, pointBorderWidth: 2, pointHitRadius: 0 },
+      { label: "Moyenne 7 jours", data: moyenne, borderColor: coul, borderWidth: 3, tension: 0.3, borderCapStyle: "round", borderJoinStyle: "round", pointRadius: 0, pointHitRadius: 12 },
+      { label: "Pesée", data: pesees, showLine: false, pointRadius: 2, pointBackgroundColor: doux + "80", pointBorderWidth: 0, pointHitRadius: 12 },
+      { label: "Objectif", data: [{ x: debut, y: s.objectif }, { x: fin, y: s.objectif }], borderColor: doux, borderDash: [6, 6], borderWidth: 1.5, ...trait },
+    ];
+    if (s.rythme > 0.05 && fin > der.x) datasets.push({ label: "Tendance", data: [der, { x: fin, y: der.y - s.rythme * ((fin - der.x) / (7 * 864e5)) }], borderColor: coul + "80", borderDash: [2, 5], borderWidth: 2, ...trait });
+    const police = { family: "Manrope, system-ui, sans-serif", size: 12 };
     const g = new Chart(document.getElementById(id), {
       type: "line",
       data: { datasets },
       options: {
-        responsive: true, maintainAspectRatio: false, animation: { duration: 600 },
-        plugins: { legend: { display: !mini, labels: { color: doux, boxWidth: 12 } }, tooltip: { callbacks: { title: (it) => new Date(it[0].parsed.x).toLocaleDateString("fr-FR"), label: (it) => `${it.dataset.label} : ${nb(it.parsed.y)} kg` } } },
+        responsive: true, maintainAspectRatio: false,
+        animation: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? false : { duration: 400 },
+        interaction: { mode: "x", intersect: false },
+        plugins: { legend: { display: false }, tooltip: { titleFont: police, bodyFont: police, displayColors: false, filter: (it) => it.datasetIndex === 1 || it.datasetIndex === 2, callbacks: { title: (it) => it.length ? new Date(it[0].parsed.x).toLocaleDateString("fr-FR") : "", label: (it) => `${it.dataset.label} : ${nb(it.parsed.y)} kg` } } },
         scales: {
-          x: { type: "linear", min: debut, max: mini === "accueil" ? data[data.length - 1].x + 42 * 864e5 : fin, grid: { color: bord }, ticks: { color: doux, maxTicksLimit: mini ? 4 : 6, callback: (v) => new Date(v).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) } },
-          y: { grid: { color: bord }, ticks: { color: doux, callback: (v) => v + " kg" }, suggestedMin: mini ? undefined : s.objectif - 2 },
+          x: { type: "linear", min: debut, max: fin, border: { display: false }, grid: { display: false }, ticks: { color: doux, font: police, maxTicksLimit: 4, maxRotation: 0, callback: (t) => new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) } },
+          y: { border: { display: false }, grid: { color: bord }, ticks: { color: doux, font: police, maxTicksLimit: 6, includeBounds: false, callback: (t) => nb(t, t % 1 ? 1 : 0) }, min: Math.min(s.objectif, ...pesees.map((q) => q.y)) - 1 },
         },
       },
     });
@@ -857,13 +874,13 @@
     const moy = pas.filter((v, i) => v && jours[i] <= auj);
     const barres = pas.map((v, i) => {
       const h = 128 - yv(v), x = 8 + i * 46;
-      return `<rect x="${x}" y="${128 - h}" width="32" height="${h}" rx="6" fill="${v >= obj ? "#0284c7" : "#7dd3fc"}"/>
-        ${v ? `<text x="${x + 16}" y="${128 - h - 5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor">${(v / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}k</text>` : ""}
-        <text x="${x + 16}" y="146" text-anchor="middle" font-size="12" fill="var(--doux)" ${jours[i] === auj ? 'font-weight="700"' : ""}>${lettres[i]}</text>`;
+      return `<rect x="${x}" y="${128 - h}" width="32" height="${h}" rx="6" fill="var(--principal)" ${jours[i] === auj ? "" : 'opacity=".35"'}/>
+        ${v ? `<text x="${x + 16}" y="${128 - h - 5}" text-anchor="middle" font-size="9.5" font-weight="600" fill="currentColor">${(v / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })}k</text>` : ""}
+        <text x="${x + 16}" y="146" text-anchor="middle" font-size="12" fill="var(--doux)" ${jours[i] === auj ? 'font-weight="600"' : ""}>${lettres[i]}</text>`;
     }).join("");
     return `<div class="titre-section"><h2>Pas de la semaine</h2>${lien}</div>
       <div class="carte"><svg viewBox="0 0 330 152" class="svg-large" role="img" aria-label="Pas de chaque jour de la semaine">
-        <line x1="0" y1="${yv(obj)}" x2="330" y2="${yv(obj)}" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5 4"/>${barres}</svg>
+        <line x1="0" y1="${yv(obj)}" x2="330" y2="${yv(obj)}" stroke="var(--doux)" stroke-width="1.5" stroke-dasharray="5 4"/>${barres}</svg>
         <div class="doux">Objectif ${obj.toLocaleString("fr-FR")} pas par jour${moy.length ? ` · moyenne ${Math.round(moy.reduce((a, b) => a + b, 0) / moy.length).toLocaleString("fr-FR")}` : ""}</div></div>`;
   }
 
@@ -895,7 +912,7 @@
         <button data-lieu="salle" class="${etat.lieuSport === "salle" ? "actif" : ""}">${I("barbell", 18)} Salle</button>
       </div>
 
-      <div class="ligne" style="margin:12px 0 6px">
+      <div class="ligne" style="margin:12px 0 8px">
         <button class="bouton petit secondaire" data-sem="-7" style="flex:none">‹</button>
         <div class="centre doux">Semaine du ${dateFr(lundi, { day: "numeric", month: "long" })}</div>
         <button class="bouton petit secondaire" data-sem="7" style="flex:none">›</button>
@@ -909,10 +926,10 @@
       <p class="doux centre">${faitesSemaine.length}/${joursSport.length} séances${libresSemaine.length ? ` + ${libresSemaine.length} libre${libresSemaine.length > 1 ? "s" : ""}` : ""} · ${minutesSemaine} min cette semaine</p>
 
       <div class="carte">
-        <h3>${esc(seance.titre)} — ${dateFr(date, { weekday: "long", day: "numeric", month: "long" })}</h3>
+        <h3>${esc(seance.titre)}</h3><div class="doux debut-maj">${dateFr(date, { weekday: "long", day: "numeric", month: "long" })}</div>
         <div class="doux">${seance.type === "repos" ? "Jour de récupération" : `≈ ${seance.dureeEstimee} min · niveau ${seance.nomNiveau} · semaine ${seance.semaine}`}</div>
-        ${(seance.conseils || []).map((c) => `<div class="info" style="margin:10px 0 0">${esc(c)}</div>`).join("")}
-        ${modifiable ? `<div class="ligne" style="margin-top:10px">
+        ${(seance.conseils || []).map((c) => `<div class="info" style="margin:12px 0 0">${esc(c)}</div>`).join("")}
+        ${modifiable ? `<div class="ligne" style="margin-top:12px">
           <button class="bouton petit secondaire" id="changer" type="button">${I("arrows-shuffle", 18)} Changer la séance</button>
           ${choix.historique.length ? `<button class="bouton petit secondaire" id="annuler" type="button">${I("arrow-back-up", 18)} Revenir en arrière</button>` : ""}
         </div>` : ""}
@@ -922,13 +939,14 @@
 
       ${seance.blocs.map((b) => `
         <div class="carte">
-          <h3>${esc(b.titre)}</h3>
+          <h3>${esc(b.titre).replace(" — ", " · ")}</h3>
           ${b.items.map((it) => { const k = "e" + n++; return `
             <div class="exo ${coches.has(k) ? "coche" : ""}">
               ${seance.type !== "repos" ? `<input type="checkbox" data-k="${k}" ${coches.has(k) ? "checked" : ""}>` : ""}
-              <div style="flex:1"><div class="nom">${esc(it.nom)}</div><div class="detail">${esc(it.detail)}</div><div class="consigne">${esc(it.consigne)}</div></div>
+              <div style="flex:1"><div class="nom">${esc(it.nom)}</div><div class="detail">${esc(it.detail)}</div></div>
               ${window.Gestes?.existe(it.id) ? `<button type="button" class="geste-mini" data-zoom-geste aria-label="Agrandir l'animation de ${esc(it.nom)}">${window.Gestes.figure(it.id, 92)}</button>` : ""}
               ${modifiable && it.id ? `<button class="echanger" type="button" data-swap="${it.id}" data-origine="${it.origine || it.id}" aria-label="Remplacer cet exercice">${I("arrows-shuffle", 18)}</button>` : ""}
+              ${it.consigne ? `<div class="consigne">${esc(it.consigne)}</div>` : ""}
             </div>${circuitHTML(it.id)}`; }).join("")}
           ${b.note ? `<p class="doux" style="margin-bottom:0">${I("bulb", 16)} ${esc(b.note)}</p>` : ""}
         </div>`).join("")}
@@ -1037,10 +1055,10 @@
       const nouveau = { ...p, palier: (p.palier || 0) + delta, palier_maj: date };
       if (P.niveauEffectif(nouveau) !== avant) {
         etat.profil = await DB.enregistrerProfil({ palier: nouveau.palier, palier_maj: date });
-        return toast(delta > 0 ? `Tu progresses ! Passage au niveau « ${P.NOMS_NIVEAU[avant + 1]} ».` : `On lève le pied : niveau « ${P.NOMS_NIVEAU[avant - 1]} » pour récupérer.`, 4500);
+        return toast(delta > 0 ? `Tu progresses : passage au niveau « ${P.NOMS_NIVEAU[avant + 1]} ».` : `On lève le pied : niveau « ${P.NOMS_NIVEAU[avant - 1]} » pour récupérer.`, 4500);
       }
     }
-    toast(douleur ? "Séance enregistrée. Si la douleur persiste, parles-en à un médecin ou kiné." : "Séance enregistrée, bravo !");
+    toast(douleur ? "Séance enregistrée. Si la douleur persiste, parles-en à un médecin ou kiné." : "Séance enregistrée");
   }
 
   // ================================================================
@@ -1087,8 +1105,8 @@
     if (premiereFois) document.getElementById("sur-titre").textContent = "Une seule question";
     const dessiner = () => {
       ecran.innerHTML = `
-        ${premiereFois ? "" : `<div class="ligne" style="margin:6px 0 4px"><a href="#profil" class="bouton petit secondaire" style="flex:none">‹ Profil</a></div>`}
-        <h2 style="margin:10px 4px 4px">Que veux-tu suivre ?</h2>
+        ${premiereFois ? "" : `<div class="ligne" style="margin:8px 0 4px"><a href="#profil" class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" style="flex:none">‹ Profil</a></div>`}
+        <h2 style="margin:12px 4px 4px">Que veux-tu suivre ?</h2>
         <p class="doux" style="margin:0 4px">L'appli n'affiche que ce que tu coches : onglets, cartes d'Aujourd'hui et bouton +. Tes données restent toutes enregistrées, même décochées, et tout reste modifiable ici.</p>
         <div class="objectifs">${MODULES.map((m) => `
           <button type="button" class="objectif" data-module="${m.id}" aria-pressed="${choix.has(m.id)}">
@@ -1128,9 +1146,9 @@
         <span class="menu-icone" aria-hidden="true">${I(sct.icone, 22)}</span>
         <span style="flex:1"><b>${sct.titre}</b><br><span class="doux">${esc(sct.resume(p))}</span></span>
         <span aria-hidden="true" class="doux">›</span></a>`;
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 4px"><a href="#profil" class="bouton petit secondaire" style="flex:none">‹ Profil</a></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 4px"><a href="#profil" class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" style="flex:none">‹ Profil</a></div>
       <h2>Appareils connectés</h2>
-      <p class="doux" style="margin:0 4px 10px">Ta montre envoie tes pas et tes activités. Garmin Connect est synchronisé tout seul chaque soir ; le raccourci Santé de l'iPhone sert de solution de secours.</p>
+      <p class="doux" style="margin:0 4px 12px">Ta montre envoie tes pas et tes activités. Garmin Connect est synchronisé tout seul chaque soir ; le raccourci Santé de l'iPhone sert de solution de secours.</p>
       <nav class="menu-profil">${SECTIONS_PROFIL.filter((x) => x.id === "garmin" || x.id === "montre").map(ligne).join("")}</nav>`;
   }
 
@@ -1145,15 +1163,15 @@
     const lettres = ["D", "L", "M", "M", "J", "V", "S"];
     const barres = jours.slice().reverse().map((d, i) => {
       const v = Number(sante(d).pas) || 0, h = Math.round((v / maxPas) * 100);
-      return `<rect x="${6 + i * 46}" y="${110 - h}" width="32" height="${Math.max(v ? 3 : 0, h)}" rx="6" fill="${v >= objPas ? "var(--accent)" : "var(--principal)"}" ${d === auj ? "" : 'opacity=".75"'}/>
-        <text x="${22 + i * 46}" y="128" text-anchor="middle" font-size="12" fill="var(--doux)" ${d === auj ? 'font-weight="700"' : ""}>${lettres[new Date(d + "T12:00:00").getDay()]}</text>`;
+      return `<rect x="${6 + i * 46}" y="${110 - h}" width="32" height="${Math.max(v ? 3 : 0, h)}" rx="6" fill="var(--principal)" ${d === auj ? "" : 'opacity=".35"'}/>${d === auj ? `<circle cx="${22 + i * 46}" cy="137" r="3.5" fill="var(--accent)"/>` : ""}
+        <text x="${22 + i * 46}" y="128" text-anchor="middle" font-size="12" fill="var(--doux)" ${d === auj ? 'font-weight="600"' : ""}>${lettres[new Date(d + "T12:00:00").getDay()]}</text>`;
     }).join("");
     const yObj = 110 - Math.round((objPas / maxPas) * 100);
     const liste = jours.map((d) => {
       const acts = (etat.activites || []).filter((a) => a.date === d && a.type !== "montre");
       const seance = etat.seances.find((x) => x.date === d && x.terminee);
       if (!acts.length && !seance) return "";
-      return `<div class="titre-section" style="margin-top:14px"><h3 style="margin:0">${d === auj ? "Aujourd'hui" : dateFr(d, { weekday: "long", day: "numeric", month: "short" })}</h3></div>
+      return `<div class="titre-section" style="margin-top:16px"><h3 style="margin:0">${d === auj ? "Aujourd'hui" : dateFr(d, { weekday: "long", day: "numeric", month: "short" })}</h3></div>
         <div class="carte">${seance ? `<div class="entree"><div style="flex:1"><div>${I("barbell", 16)} Séance « ${esc(seance.contenu?.titre || "du programme")} »</div><div class="doux">${seance.duree_min || "?"} min</div></div></div>` : ""}
         ${acts.map((a) => `<div class="entree"><div style="flex:1"><div>${a.source === "garmin" ? I("device-watch", 16) + " " : ""}${esc(a.nom)}</div><div class="doux">${a.minutes} min${Number(a.kcal) > 0 ? ` · ${Math.round(a.kcal)} kcal montre` : ""}${a.distance_m ? ` · ${(a.distance_m / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} km` : ""}</div></div></div>`).join("")}</div>`;
     }).join("");
@@ -1164,14 +1182,14 @@
         <div class="barre"><div style="width:${Math.min(100, ((Number(sa.pas) || 0) / objPas) * 100)}%"></div></div>
         <div class="kcal-ligne"><span><b>${objPas.toLocaleString("fr-FR")}</b><br>objectif</span><span><b>${sa.minutes_exercice ?? "—"}</b><br>min intensives</span><span><b>${sa.kcal_actives ?? "—"}</b><br>kcal actives</span></div>
       </div>
-      <div class="ligne" style="gap:8px;margin:10px 0">
+      <div class="ligne" style="gap:8px;margin:12px 0">
         <button class="bouton petit" id="act-ajout">${I("plus", 16)} Activité</button>
         <button class="bouton petit secondaire" id="act-pas">${I("walk", 16)} Pas</button>
         ${montreReliee(p) ? `<a class="bouton petit secondaire" data-synchro href="${LIEN_SYNCHRO}">${I("refresh", 16)} Synchro</a>` : `<a class="bouton petit secondaire" href="#profil-appareils">${I("device-watch", 16)} Relier</a>`}
       </div>
       <div class="carte"><h3 style="margin-top:0">Mes pas sur 7 jours</h3>
-        <svg viewBox="0 0 330 135" class="svg-large" role="img" aria-label="Pas des 7 derniers jours">
-          <line x1="0" x2="330" y1="${yObj}" y2="${yObj}" stroke="var(--accent)" stroke-dasharray="4 4" stroke-width="1.5"/>${barres}</svg>
+        <svg viewBox="0 0 330 142" class="svg-large" role="img" aria-label="Pas des 7 derniers jours">
+          <line x1="0" x2="330" y1="${yObj}" y2="${yObj}" stroke="var(--doux)" stroke-dasharray="4 4" stroke-width="1.5"/>${barres}</svg>
         <div class="doux">Ligne pointillée : objectif de ${objPas.toLocaleString("fr-FR")} pas.</div></div>
       ${liste || `<p class="doux centre" style="margin-top:20px">Aucune activité cette semaine. Relie ta montre ou ajoute une marche avec le bouton « Activité ».</p>`}`;
     $("#act-ajout").onclick = () => window.Ajout.activite();
@@ -1241,7 +1259,7 @@
           <div><label>Poids au départ (kg)</label><input type="number" name="poids_depart" step="0.1" value="${p.poids_depart || ""}" inputmode="decimal" required></div>
           <div><label>Date de départ</label><input type="date" name="date_depart" value="${p.date_depart || aujourdhui()}" max="${aujourdhui()}" required></div>
         </div>
-        ${premiere ? `<label>Poids actuel (kg) — si tu as déjà commencé</label><input type="number" name="poids_actuel" step="0.1" inputmode="decimal">` : ""}
+        ${premiere ? `<label>Poids actuel (kg), si tu as déjà commencé</label><input type="number" name="poids_actuel" step="0.1" inputmode="decimal">` : ""}
         <label>Objectif de poids (kg)</label><input type="number" name="poids_objectif" step="0.1" value="${p.poids_objectif || ""}" inputmode="decimal" required>
         <p class="doux" id="aide-objectif"></p>
         <p class="doux" style="margin-bottom:0">Pesée conseillée : chaque matin, à jeun. L'appli suit la moyenne sur 7 jours pour lisser les variations d'eau.</p>
@@ -1276,7 +1294,7 @@
         <select name="part_sport">${Object.entries(window.Calories.R.partsSport).map(([v, t]) => `<option value="${v}" ${String(p.part_sport ?? 100) === v ? "selected" : ""}>${t}</option>`).join("")}</select>
         <p class="doux">Les montres et les calculs surestiment souvent le sport : n'en compter que la moitié aide à perdre au rythme prévu.</p>` : `<div class="alerte">Pour choisir ton rythme de perte, lance la mise à jour SQL <b>installation.sql</b>.</div>`}
         ${window.Calories.objectif(p, stats().actuel).auPlancher ? `<div class="alerte">Avec ce rythme, le calcul descend sous ${window.Calories.R.plancher[p.sexe === "femme" ? "femme" : "homme"]} kcal : l'objectif est bloqué à ce minimum, donc la perte sera un peu moins rapide.</div>` : ""}
-        <label>Objectif par jour (kcal) — laisse vide pour le calcul automatique</label>
+        <label>Objectif par jour (kcal), laisse vide pour le calcul automatique</label>
         <input type="number" name="objectif_kcal" min="1000" max="5000" step="10" inputmode="numeric" value="${p.objectif_kcal || ""}" placeholder="${window.Calories.objectif(p, stats().actuel).objectif} (calcul auto)">
         <p class="doux" style="margin-bottom:0">Calcul auto : métabolisme de base (Mifflin-St Jeor) × activité − ${window.Calories.deficitDe(p)} kcal selon ton rythme, jamais sous ${window.Calories.R.plancher[p.sexe === "femme" ? "femme" : "homme"]} kcal. Les calories du sport s'ajoutent à ton budget du jour. À valider avec ton médecin ou un diététicien.</p>
       </div>` : `<div class="alerte">Le suivi des calories demande la mise à jour SQL <b>installation.sql</b> dans Supabase.</div>`) : ""}
@@ -1297,7 +1315,7 @@
           <span style="flex:1">${JOURS[j]}</span>
           <input type="time" name="rappel_pesee_h${j}" value="${heurePesee(p, j)}" aria-label="Heure de pesée le ${JOURS[j].toLowerCase()}" style="width:110px;flex:none">
         </div>`).join("")}
-        <button type="button" class="lien" id="pesee-meme-heure" style="margin-top:6px">Mettre l'heure du lundi tous les jours</button>
+        <button type="button" class="lien" id="pesee-meme-heure" style="margin-top:8px">Mettre l'heure du lundi tous les jours</button>
       </div>
       <div class="carte">
         <h3 class="titre-ico">${I("tools-kitchen-2")} Repas</h3>
@@ -1315,9 +1333,9 @@
     if (section === "menus") return window.EcranMenus.questionnaire(true);
     const aFormulaire = section !== "compte";
     ecran.innerHTML = `
-      ${premiere ? `<h2>Bienvenue !</h2><p class="doux" style="margin:0 4px 12px">Quelques informations pour personnaliser ton suivi et ton programme. Tout reste modifiable ensuite.</p>`
-        : `<div class="ligne" style="margin:6px 0 4px"><a class="bouton petit secondaire" href="#profil" style="flex:none">‹ Profil</a><span></span></div><h2 class="titre-ico">${I(sct.icone, 24)} ${sct.titre}</h2>`}
-      ${aFormulaire ? `<form id="f-profil">${formulaire}${premiere ? `<button class="bouton">C'est parti !</button>` : ""}</form>` : ""}
+      ${premiere ? `<h2>Bienvenue</h2><p class="doux" style="margin:0 4px 12px">Quelques informations pour personnaliser ton suivi et ton programme. Tout reste modifiable ensuite.</p>`
+        : `<div class="ligne" style="margin:8px 0 4px"><a class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" href="#profil" style="flex:none">‹ Profil</a><span></span></div><h2 class="titre-ico">${I(sct.icone, 24)} ${sct.titre}</h2>`}
+      ${aFormulaire ? `<form id="f-profil">${formulaire}${premiere ? `<button class="bouton">Créer mon profil</button>` : ""}</form>` : ""}
       ${voir("rappels") && !premiere ? `<h2 class="titre-ico">${I("device-mobile", 24)} Notifications sur cet appareil</h2><div class="carte" id="bloc-notif"><p class="doux">Vérification…</p></div>` : ""}
       ${premiere ? `<button class="lien" id="deco">Se déconnecter</button>` : ""}
       ${section === "compte" ? `
@@ -1355,7 +1373,7 @@
     });
 
     const form = $("#f-profil");
-    if (form) boutonEnregistrer("f-profil", premiere ? "C'est parti !" : "Enregistrer");
+    if (form) boutonEnregistrer("f-profil", premiere ? "Créer mon profil" : "Enregistrer");
     if (form) form.onsubmit = async (e) => {
       e.preventDefault();
       const f = new FormData(form);
@@ -1400,7 +1418,7 @@
         const actuel = Number(f.get("poids_actuel"));
         if (premiere && actuel && d.date_depart !== aujourdhui()) await DB.ajouterPesee({ date: aujourdhui(), poids: actuel });
         await chargerDonnees();
-        toast(premiere ? "Profil créé, c'est parti !" : "Enregistré");
+        toast(premiere ? "Profil créé" : "Enregistré");
         if (premiere) { location.hash = "#objectifs"; return; }
         location.hash = "#profil"; router();
       } catch (err) { toast("Erreur : " + err.message, 5000); }
@@ -1459,9 +1477,9 @@
     const minutes = Math.max(1, Math.round(total / 60));
     if (m.infos.route === "guidee") etat.dureeChrono = { date: m.infos.date, min: minutes };
     if (pageCourante() !== m.infos.route) return toast(`${m.infos.titre} terminée (${minutes} min) !`, 5000);
-    ecran.innerHTML = `<div class="carte centre" style="margin-top:30px">
-      <div class="fin-ico">${I("trophy", 56)}</div><h2>${esc(m.infos.titre)} terminée !</h2>
-      <p class="doux">${minutes} min d'effort. Bravo !</p>
+    ecran.innerHTML = `<div class="carte centre" style="margin-top:32px">
+      <div class="fin-ico">${I("trophy", 56)}</div><h2>${esc(m.infos.titre)} terminée</h2>
+      <p class="doux">${minutes} min d'effort</p>
       ${m.infos.route === "guidee" ? `<button class="bouton" id="fin-ok">Valider et donner mon ressenti</button>` : ""}
       <button class="bouton secondaire" id="fin-retour">${m.infos.route === "guidee" ? "Retour au programme" : "Nouveau chrono"}</button></div>`;
     const versSport = () => { etat.dateSport = m.infos.date; location.hash = "#sport"; setTimeout(() => document.getElementById("f-fin")?.scrollIntoView({ behavior: "smooth" }), 300); };
@@ -1567,7 +1585,7 @@
         ${blocs.map((b, i) => `<div class="carte">
           <h3>${esc(b.titre.split(" — ")[0])}</h3>
           <div class="doux">${b.items.map((it) => esc(it.nom)).join(" · ")}</div>
-          ${tours[i] != null ? `<div class="ligne" style="margin-top:10px"><span>Nombre de tours</span>
+          ${tours[i] != null ? `<div class="ligne" style="margin-top:12px"><span>Nombre de tours</span>
             <div class="ch-compteur"><button type="button" data-moins="${i}">−</button><b>${tours[i]}</b><button type="button" data-plus="${i}">+</button></div></div>` : ""}
         </div>`).join("")}
         <div class="carte">${interrupteursSon()}
@@ -1781,7 +1799,7 @@
     const derniers = (etat.sante || []).slice(-7).reverse();
     const coupe = !!p.cle_sante && p.raccourci_sante === false;
     ecran.innerHTML = `
-      <div class="ligne" style="margin:6px 0 4px"><a class="bouton petit secondaire" href="#profil-appareils" style="flex:none">‹ Appareils</a><span></span></div>
+      <div class="ligne" style="margin:8px 0 4px"><a class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" href="#profil-appareils" style="flex:none">‹ Appareils</a><span></span></div>
       <h2 class="titre-ico">${I(sct.icone, 24)} ${sct.titre}</h2>
       ${!dispo ? `<div class="alerte">Relance le script <b>supabase/installation.sql</b> dans Supabase (SQL Editor) pour activer cette page.</div>` : coupe ? `
       <div class="carte">

@@ -271,8 +271,8 @@
     const n = etapes.length;
     let i = 0;
     const entete = depuisProfil
-      ? `<div class="ligne" style="margin:6px 0 4px"><a class="bouton petit secondaire" href="#profil" style="flex:none">‹ Profil</a><span></span></div><h2 class="titre-ico">${I("chef-hat", 24)} Repas & goûts</h2>`
-      : `<div class="ligne" style="margin:6px 0 4px"><a class="bouton petit secondaire" href="#menus" style="flex:none">‹ Menus</a><span></span></div><h2 class="titre-ico">${I("chef-hat", 24)} Mes goûts</h2>
+      ? `<div class="ligne" style="margin:8px 0 4px"><a class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" href="#profil" style="flex:none">‹ Profil</a><span></span></div><h2 class="titre-ico">${I("chef-hat", 24)} Repas & goûts</h2>`
+      : `<div class="ligne" style="margin:8px 0 4px"><a class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" href="#menus" style="flex:none">‹ Menus</a><span></span></div><h2 class="titre-ico">${I("chef-hat", 24)} Mes goûts</h2>
          <div class="q-progres"><div class="ch-barre"><div id="q-barre"></div></div><span class="doux" id="q-num"></span></div>`;
     ecran.innerHTML = `${entete}
       <form id="f-menus">
@@ -949,16 +949,16 @@
       </div>`;
     // placard jamais rempli (ou seulement les basiques) : le mode placard ne peut pas faire grand-chose
     const plRempli = [...placard()].some((id) => !BASIQUES.includes(id));
-    const avertPlacard = plRempli ? "" : `<p class="alerte" style="margin:12px 0 0;font-size:.9rem">Ton placard est vide dans l'appli : <a href="#placard">remplis « Mon placard »</a> pour que les menus partent de ce que tu as.</p>`;
+    const avertPlacard = plRempli ? "" : `<p class="alerte" style="margin:12px 0 0;font-size:.9375rem">Ton placard est vide dans l'appli : <a href="#placard">remplis « Mon placard »</a> pour que les menus partent de ce que tu as.</p>`;
     if (!plan) {
       ecran.innerHTML = `${entete}
         <div class="carte">
           <p style="margin-top:0">Semaine du <b>${dateFr(lundi, { day: "numeric", month: "long" })}</b> : aucun menu pour l'instant.</p>
           <p class="doux">L'appli choisit des recettes selon tes goûts, ton temps et tes calories. Tu pourras remplacer chaque repas. Pour cette semaine :</p>
           <button class="bouton" data-generer="courses" style="width:100%">${I("shopping-cart", 18)} Je refais des courses</button>
-          <p class="doux" style="margin:4px 4px 12px;font-size:.84rem">Menus variés, en utilisant d'abord ton placard, avec une liste de courses.</p>
+          <p class="doux" style="margin:4px 4px 12px;font-size:.8125rem">Menus variés, en utilisant d'abord ton placard, avec une liste de courses.</p>
           <button class="bouton secondaire" data-generer="placard" style="width:100%">${I("fridge", 18)} Je fais avec mon placard</button>
-          <p class="doux" style="margin:4px 4px 0;font-size:.84rem">Menus composés avec ce que tu as déjà : la liste de courses se réduit au strict minimum.</p>
+          <p class="doux" style="margin:4px 4px 0;font-size:.8125rem">Menus composés avec ce que tu as déjà : la liste de courses se réduit au strict minimum.</p>
           ${avertPlacard}
         </div>`;
     } else {
@@ -971,8 +971,8 @@
       const cartes = ORDRE.filter((t) => j[t]).map((t) => {
         const m = j[t];
         const titre = `<div class="ligne-sb" style="align-items:baseline;margin:0"><b>${NOMS_REPAS[t]}</b>`;
-        if (m.dehors) { totalJour += cibles[t] || 0; return `<div class="carte">${titre}<span class="doux">≈ ${nb(cibles[t], 0)} kcal</span></div><p class="doux" style="margin:6px 0 0">Cantine ou restaurant : vise environ ${nb(cibles[t], 0)} kcal.</p></div>`; }
-        if (m.aucun || !recette(m.r)) return `<div class="carte">${titre}<span></span></div><p class="doux" style="margin:6px 0 0">Aucune recette ne correspond à tes critères pour ce repas.</p></div>`;
+        if (m.dehors) { totalJour += cibles[t] || 0; return `<div class="carte">${titre}<span class="doux">≈ ${nb(cibles[t], 0)} kcal</span></div><p class="doux" style="margin:8px 0 0">Cantine ou restaurant : vise environ ${nb(cibles[t], 0)} kcal.</p></div>`; }
+        if (m.aucun || !recette(m.r)) return `<div class="carte">${titre}<span></span></div><p class="doux" style="margin:8px 0 0">Aucune recette ne correspond à tes critères pour ce repas.</p></div>`;
         const r = plat(m, pr), v = nutriRepas(m), des = libDesserts(m);
         totalJour += v.kcal;
         const enGamelle = t === "dejeuner" && midi(pr, indexJour(sem.jour)) === "gamelle";
@@ -990,9 +990,9 @@
         return `<div class="carte" data-type="${t}">${titre}<span>${nb(v.kcal, 0)} kcal</span></div>
           <button class="lien-recette" data-voir="${t}">${esc(r.nom)}</button>
           ${des.length ? `<div class="desserts">${m.fruit ? `<button class="puce-btn petit" data-autre="fruit:${t}" title="Changer le fruit">${I("apple", 14)} ${esc(FRUITS[m.fruit][1])}</button>` : ""}${m.laitage ? `<button class="puce-btn petit" data-autre="laitage:${t}" title="Changer le laitage">${I("cheese", 14)} ${esc(LAITAGES[m.laitage][1])}</button>` : ""}</div>` : ""}
-          ${duPlacard.length ? `<div class="doux" style="font-size:.84rem">${I("fridge", 14)} Déjà au placard : ${esc(duPlacard.join(", "))}</div>` : ""}
-          <div class="doux" style="font-size:.84rem">${infos}${m.f !== 1 ? `${infos ? " · " : ""}portion ×${String(m.f).replace(".", ",")}` : ""}</div>
-          <div class="ligne" style="margin-top:8px;gap:6px">
+          ${duPlacard.length ? `<div class="doux" style="font-size:.8125rem">${I("fridge", 14)} Déjà au placard : ${esc(duPlacard.join(", "))}</div>` : ""}
+          <div class="doux" style="font-size:.8125rem">${infos}${m.f !== 1 ? `${infos ? " · " : ""}portion ×${String(m.f).replace(".", ",")}` : ""}</div>
+          <div class="ligne" style="margin-top:8px;gap:8px">
             <button class="puce-btn" data-rempl="${t}" ${m.verrou ? "disabled" : ""}>${I("refresh", 16)} Changer</button>
             <button class="puce-btn ${m.verrou ? "actif" : ""}" data-verrou="${t}">${I("lock", 16)} ${m.verrou ? "Gardé" : "Garder"}</button>
             ${passe ? m.mange ? `<button class="puce-btn actif" data-annuler="${t}" title="Annuler : retirer du journal">${I("check", 16)} Noté ${I("x", 14)}</button>` : `<button class="puce-btn" data-mange="${t}">${I("check", 16)} Mangé</button>` : ""}
@@ -1005,29 +1005,29 @@
           <b>Tes goûts ont changé.</b> ${aRevoir.length} repas à venir ${aRevoir.length > 1 ? "contiennent" : "contient"} ce que tu n'aimes pas
           (${esc([...new Set(aRevoir.map((x) => x.pourquoi))].slice(0, 3).join(" ; "))}).
           <button class="bouton" id="maj-gouts" style="margin-top:8px">${I("refresh", 18)} Mettre à jour mes menus</button>
-          <span class="doux" style="display:block;margin-top:6px;font-size:.84rem">Seuls ces repas sont remplacés, le reste de la semaine ne bouge pas.</span>
+          <span class="doux" style="display:block;margin-top:8px;font-size:.8125rem">Seuls ces repas sont remplacés, le reste de la semaine ne bouge pas.</span>
         </div>` : "";
       const midisAChanger = midisARevoir(plan, pr, auj);
       const bandeauMidis = midisAChanger.length ? `<div class="alerte" id="bandeau-midis" style="margin-bottom:12px">
           <b>Tes midis ont changé.</b> ${midisAChanger.length} déjeuner${midisAChanger.length > 1 ? "s" : ""} à venir ne ${midisAChanger.length > 1 ? "correspondent" : "correspond"} plus à ce que tu as choisi (je cuisine, gamelle ou cantine).
           <button class="bouton" id="maj-midis" style="margin-top:8px">${I("refresh", 18)} Adapter mes midis</button>
-          <span class="doux" style="display:block;margin-top:6px;font-size:.84rem">Seuls ces déjeuners changent, le reste de la semaine ne bouge pas.</span>
+          <span class="doux" style="display:block;margin-top:8px;font-size:.8125rem">Seuls ces déjeuners changent, le reste de la semaine ne bouge pas.</span>
         </div>` : "";
       // jour de cuisine : les plats à préparer aujourd'hui (pour ce soir et les jours suivants)
       const aCuisiner = batchOn(pr) ? [...new Set(repasDuLot(sem.jour).map((x) => x.m.r))].filter((id) => recette(id)) : [];
-      const carteCuisine = aCuisiner.length ? `<div class="carte" style="border-left:4px solid var(--accent, #e8735a)">
+      const carteCuisine = aCuisiner.length ? `<div class="carte">
           <h3 class="titre-ico" style="margin-top:0">${I("chef-hat")} Jour de cuisine</h3>
           <p class="doux" style="margin-top:0">Prépare en grande quantité :</p>
-          ${aCuisiner.map((id) => { const n = repasDuLot(sem.jour, id).length; return `<button class="lien-recette" data-lot="${id}" style="display:block;margin:6px 0">${esc(recette(id).nom)} <span class="doux">· ${n} repas</span></button>`; }).join("")}
+          ${aCuisiner.map((id) => { const n = repasDuLot(sem.jour, id).length; return `<button class="lien-recette" data-lot="${id}" style="display:block;margin:8px 0">${esc(recette(id).nom)} <span class="doux">· ${n} repas</span></button>`; }).join("")}
           <p class="doux" style="margin-bottom:0">Touche un plat pour les quantités totales et le nombre de boîtes.</p>
         </div>` : "";
       const enPlacard = plan.mode === "placard";
-      const carteMode = `<div class="carte" style="padding-bottom:10px">
+      const carteMode = `<div class="carte" style="padding-bottom:12px">
           <div class="segment" style="margin:0">
             <button data-mode="courses" class="${enPlacard ? "" : "actif"}">Je refais des courses</button>
             <button data-mode="placard" class="${enPlacard ? "actif" : ""}">Avec mon placard</button>
           </div>
-          <p class="doux" style="margin:8px 2px 0;font-size:.84rem">${enPlacard
+          <p class="doux" style="margin:8px 2px 0;font-size:.8125rem">${enPlacard
             ? `Menus faits avec ce que tu as à la maison. La <a href="#courses">liste de courses</a> ne garde que ce qui manque vraiment.`
             : `Menus variés qui utilisent d'abord ton placard, avec une <a href="#courses">liste de courses</a>.`}</p>
           ${enPlacard ? avertPlacard : ""}
@@ -1088,7 +1088,7 @@
   // ---------------- J'aime / Je n'aime pas ----------------
   function boutonsNote(id, t) {
     const n = notes(prefs())[id] || 0;
-    return `<div class="ligne note-plat" style="margin-top:6px;gap:6px">
+    return `<div class="ligne note-plat" style="margin-top:8px;gap:8px">
       <button class="puce-btn petit ${n === 1 ? "actif" : ""}" data-note="1:${t}" aria-pressed="${n === 1}">${I("thumb-up", 14)} J'aime</button>
       <button class="puce-btn petit ${n === -1 ? "actif" : ""}" data-note="-1:${t}" aria-pressed="${n === -1}">${I("thumb-down", 14)} Je n'aime pas</button>
     </div>`;
@@ -1367,15 +1367,15 @@
     const avecF = repas.filter((x) => !x.m.ss), sansF = repas.filter((x) => x.m.ss);
     const fec = Object.keys(total).filter(estFeculent);
     const congeler = repas.filter((x) => aCongeler(x.date, lot));
-    const ligne = (x) => `<div class="ligne-sb" style="margin:5px 0"><span>${esc(dateFr(x.date, { weekday: "short", day: "numeric" }))} · ${x.type === "diner" ? (x.date === lot ? "ce soir" : "dîner") : "gamelle du midi"}</span>
+    const ligne = (x) => `<div class="ligne-sb" style="margin:4px 0"><span>${esc(dateFr(x.date, { weekday: "short", day: "numeric" }))} · ${x.type === "diner" ? (x.date === lot ? "ce soir" : "dîner") : "gamelle du midi"}</span>
         <span class="doux">${x.m.ss ? "sans féculent" : fec.length ? "avec " + esc(nomsFeculents(r).join(", ")) : ""}${aCongeler(x.date, lot) ? " · à congeler" : ""}${x.m.mange ? " · mangé" : ""}</span></div>`;
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 4px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Ma semaine</button><span></span></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 4px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Ma semaine</button><span></span></div>
       <h2 style="margin-bottom:4px">${esc(r.nom)}</h2>
       <p class="doux" style="margin:0 4px 12px">Cuisine en grande quantité · ${esc(dateFr(lot, { weekday: "long", day: "numeric", month: "long" }))} · ${repas.length} repas${k > 1 ? ` × ${k} personnes` : ""} · ${r.temps} min</p>
       <div class="carte"><h3 style="margin-top:0">Les boîtes à remplir (${repas.length})</h3>${repas.map(ligne).join("")}</div>
       <div class="carte">
         <h3 style="margin-top:0">Ingrédients pour ${repas.length} repas${k > 1 ? ` × ${k}` : ""}</h3>
-        ${Object.entries(total).map(([id, g]) => `<div class="ligne-sb" style="margin:5px 0"><span>${esc(RC().INGREDIENTS[id][0])}${estFeculent(id) && sansF.length ? ` <span class="doux">(midis seulement)</span>` : ""}</span><b>${quantite(id, g)}</b></div>`).join("")}
+        ${Object.entries(total).map(([id, g]) => `<div class="ligne-sb" style="margin:4px 0"><span>${esc(RC().INGREDIENTS[id][0])}${estFeculent(id) && sansF.length ? ` <span class="doux">(midis seulement)</span>` : ""}</span><b>${quantite(id, g)}</b></div>`).join("")}
         ${fec.length && sansF.length && avecF.length ? `<p class="doux" style="margin-bottom:0">Cuis le féculent à part et mets-le seulement dans les ${avecF.length} boîte${avecF.length > 1 ? "s" : ""} du midi. Les ${sansF.length} dîner${sansF.length > 1 ? "s" : ""} n'en ont pas (perte de poids) : ils ont plus de légumes, déjà comptés ci-dessus.</p>` : ""}
         ${fec.length && sansF.length && !avecF.length ? `<p class="doux" style="margin-bottom:0">Tous ces repas sont des dîners : pas de féculent, plus de légumes (déjà comptés ci-dessus).</p>` : ""}
       </div>
@@ -1399,7 +1399,7 @@
     const ingCuisine = groupe.length ? totalCuisine(groupe) : totalCuisine([m]);
     const fCuisine = groupe.length > 1 ? 2 : 0;
     const t = [...etiquettes(r)].filter((x) => ALLERGIES.some(([k]) => k === x)).map((x) => libelle(ALLERGIES, x));
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 4px"><button class="bouton petit secondaire" id="retour" style="flex:none">‹ Ma semaine</button><span></span></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 4px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Ma semaine</button><span></span></div>
       <h2 style="margin-bottom:4px">${esc(r.nom)}</h2>
       <p class="doux" style="margin:0 4px 12px">${NOMS_REPAS[type]} · ${r.temps} min · ${NOM_NIVEAU[r.niveau]}${t.length ? " · contient : " + t.join(", ") : ""}</p>
       <div class="carte">
@@ -1411,7 +1411,7 @@
         </div>
       </div>
       ${des.length ? `<div class="carte"><h3 style="margin-top:0">En fin de repas</h3>
-        ${[[m.fruit, FRUITS], [m.laitage, LAITAGES]].filter(([id, l]) => id && l[id]).map(([id, l]) => `<div class="ligne-sb" style="margin:5px 0"><span>${esc(l[id][1])}</span><b>${nb(nutriAliment(id, l[id][0]).kcal, 0)} kcal</b></div>`).join("")}
+        ${[[m.fruit, FRUITS], [m.laitage, LAITAGES]].filter(([id, l]) => id && l[id]).map(([id, l]) => `<div class="ligne-sb" style="margin:4px 0"><span>${esc(l[id][1])}</span><b>${nb(nutriAliment(id, l[id][0]).kcal, 0)} kcal</b></div>`).join("")}
         <p class="doux" style="margin-bottom:0">Compris dans les calories ci-dessus : la portion du plat est ajustée en conséquence.</p></div>` : ""}
       ${m.reste ? `<div class="alerte">C'est le reste du dîner d'hier : rien à cuisiner, la portion ci-dessous est à réchauffer.</div>` : ""}
       ${m.lot ? `<div class="alerte">${m.lot === date ? `<b>Jour de cuisine.</b> Ce plat se prépare en grande quantité aujourd'hui, pour ${repasDuLot(m.lot, m.r).length} repas.` : `Préparé ${esc(jourCourt(m.lot))} : rien à cuisiner, réchauffe ta boîte.${aCongeler(date, m.lot) ? " Elle était au congélateur : passe-la au frigo la veille." : ""}`}
@@ -1419,13 +1419,13 @@
       ${noteSansFeculent(m)}
       <div class="carte">
         <h3 style="margin-top:0">Ingrédients ${fCuisine ? "pour 2 repas (ce soir + demain midi)" : "pour 1 portion"}</h3>
-        ${Object.entries(ingCuisine).map(([id, g]) => `<div class="ligne-sb" style="margin:5px 0"><span>${esc(RC().INGREDIENTS[id][0])}${fCuisine && m.ss && estFeculent(id) ? ` <span class="doux">(demain midi seulement)</span>` : ""}</span><b>${quantite(id, g)}</b></div>`).join("")}
+        ${Object.entries(ingCuisine).map(([id, g]) => `<div class="ligne-sb" style="margin:4px 0"><span>${esc(RC().INGREDIENTS[id][0])}${fCuisine && m.ss && estFeculent(id) ? ` <span class="doux">(demain midi seulement)</span>` : ""}</span><b>${quantite(id, g)}</b></div>`).join("")}
         ${fCuisine ? `<p class="doux" style="margin-bottom:0">Mets de côté environ ${Math.round((m.f / (m.f + demain.f)) * 100)} % pour ce soir, le reste en boîte pour demain midi.${m.ss ? " Le féculent est seulement pour la boîte de demain." : ""}</p>` : ""}
       </div>
       ${m.reste || (m.lot && m.lot !== date) ? "" : `<div class="carte"><h3 style="margin-top:0">Préparation</h3><ol class="etapes">${r.etapes.split("|").map((e) => `<li>${esc(e)}</li>`).join("")}</ol></div>`}
-      <div class="carte"><h3 style="margin-top:0">Ce plat te plaît ?</h3>${boutonsNote(r.id, type).replace('style="margin-top:6px;gap:6px"', 'style="gap:6px"')}
+      <div class="carte"><h3 style="margin-top:0">Ce plat te plaît ?</h3>${boutonsNote(r.id, type).replace('style="margin-top:8px;gap:8px"', 'style="gap:8px"')}
         <p class="doux" style="margin-bottom:0">Les plats aimés reviennent plus souvent. Ceux que tu n'aimes pas ne sont plus proposés.</p></div>
-      ${date <= aujourdhui() ? m.mange ? `<p class="doux" style="margin:0 4px 6px">${I("check", 16)} Déjà noté dans le journal.</p><button class="bouton secondaire" id="annuler-mange">${I("arrow-back-up", 18)} Annuler (je ne l'ai pas mangé)</button>` : `<button class="bouton" id="mange">${I("check", 18)} J'ai mangé ça (ajouter au journal)</button>` : ""}
+      ${date <= aujourdhui() ? m.mange ? `<p class="doux" style="margin:0 4px 8px">${I("check", 16)} Déjà noté dans le journal.</p><button class="bouton secondaire" id="annuler-mange">${I("arrow-back-up", 18)} Annuler (je ne l'ai pas mangé)</button>` : `<button class="bouton" id="mange">${I("check", 18)} J'ai mangé ça (ajouter au journal)</button>` : ""}
       <p class="doux" style="margin:8px 4px">Calories calculées avec la table Ciqual de l'Anses, pour des quantités crues.</p>`;
     $("#retour").onclick = () => { sem.detail = null; dessinerSemaine(); window.scrollTo(0, 0); };
     $("#mange") && ($("#mange").onclick = () => noterMange(date, type));

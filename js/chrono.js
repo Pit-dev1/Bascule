@@ -332,7 +332,7 @@
       const audio = this.audio; this.audio = null;           // laisse finir la mélodie de fin
       this.arreter();
       setTimeout(() => audio?.pause(), 2500);
-      Sons.parler("Séance terminée. Bravo !");
+      Sons.parler("Séance terminée.");
       window.Chrono.surFin?.(this, total);
     }
 

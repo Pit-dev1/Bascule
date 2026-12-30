@@ -62,7 +62,7 @@
     const { ecran, $, esc, etat, DB, toast } = A();
     const dispo = DB.modeDemo || "garmin_relie" in p;
     const acts = (etat.activites || []).filter((a) => a.source === "garmin" && a.type !== "montre").slice(-8).reverse();
-    const entete = `<div class="ligne" style="margin:6px 0 4px"><a class="bouton petit secondaire" href="#profil-appareils" style="flex:none">‹ Appareils</a><span></span></div>
+    const entete = `<div class="ligne" style="margin:8px 0 4px"><a class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" href="#profil-appareils" style="flex:none">‹ Appareils</a><span></span></div>
       <h2 class="titre-ico">${I(sct.icone, 24)} ${sct.titre}</h2>`;
     if (!dispo) { ecran.innerHTML = entete + `<div class="alerte">Relance le script <b>supabase/installation.sql</b> dans Supabase pour activer Garmin.</div>`; return; }
 

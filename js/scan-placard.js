@@ -35,7 +35,7 @@
   // ---------------- 1) Le scan ----------------
   function ouvrir() {
     const { ecran } = A();
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="sp-retour" style="flex:none">‹ Mon placard</button><span></span></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="sp-retour" style="flex:none">‹ Mon placard</button><span></span></div>
       <div class="carte">
         <h3 class="titre-ico" style="margin-top:0">${I("barcode")} Scanner un produit</h3>
         <p class="doux" style="margin-top:0">Vise le code-barres de l'emballage, bien à plat et éclairé.</p>
@@ -93,7 +93,7 @@
   async function trouver(code) {
     const { ecran } = A();
     vue.recherche = true;
-    ecran.innerHTML = `<div class="carte" style="text-align:center;padding:28px 14px">${I("barcode", 40)}
+    ecran.innerHTML = `<div class="carte" style="text-align:center;padding:28px 16px">${I("barcode", 40)}
       <p style="margin:12px 0 4px"><b>${code}</b></p><p class="doux" style="margin:0">Recherche du produit…</p></div>`;
     let p = null, erreur = "";
     try { p = await produitOFF(code); } catch (e) { erreur = e.message; }
@@ -118,12 +118,12 @@
       return `<optgroup label="${nom}">${l.map(([k, v]) => `<option value="${k}" ${k === id ? "selected" : ""}>${esc(v[0])}</option>`).join("")}</optgroup>`;
     }).join("");
     const cats = [...C().RAYONS, ["autres", "Mes autres produits"]];
-    ecran.innerHTML = `<div class="ligne" style="margin:6px 0 10px"><button class="bouton petit secondaire" id="sp-retour" style="flex:none">‹ Mon placard</button><span></span></div>
+    ecran.innerHTML = `<div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="sp-retour" style="flex:none">‹ Mon placard</button><span></span></div>
       <form class="carte" id="sp-form">
         ${p ? `<h3 style="margin-top:0">${esc(nomProduit || "Produit sans nom")}</h3>
-            <p class="doux" style="margin-top:-6px">${esc([marque, p.quantity].filter(Boolean).join(" · "))}${marque || p.quantity ? " · " : ""}code ${esc(code)}</p>`
+            <p class="doux" style="margin-top:-8px">${esc([marque, p.quantity].filter(Boolean).join(" · "))}${marque || p.quantity ? " · " : ""}code ${esc(code)}</p>`
           : `<h3 style="margin-top:0">Produit inconnu</h3>
-            <p class="doux" style="margin-top:-6px">${erreur ? esc(erreur) + ". " : "Ce code-barres (" + esc(code) + ") n'est pas dans Open Food Facts. "}Dis à l'appli ce que c'est : elle s'en souviendra la prochaine fois.</p>`}
+            <p class="doux" style="margin-top:-8px">${erreur ? esc(erreur) + ". " : "Ce code-barres (" + esc(code) + ") n'est pas dans Open Food Facts. "}Dis à l'appli ce que c'est : elle s'en souviendra la prochaine fois.</p>`}
         <label>Dans mon placard, c'est</label>
         <select id="sp-quoi">
           <option value="" ${id ? "" : "selected"} disabled>— Choisir —</option>
@@ -144,7 +144,7 @@
         </div>
         <p class="doux" style="margin:4px 0 0">Nombre d'emballages × ce que contient un emballage (poids, volume ou nombre de pièces). Pour un paquet entamé, mets ce qu'il reste à peu près.</p>
         <div id="sp-deja"></div>
-        <p class="doux" id="sp-total" style="margin:10px 0 0"></p>
+        <p class="doux" id="sp-total" style="margin:12px 0 0"></p>
         <button class="bouton" id="sp-suivant" type="submit" style="margin-top:12px">${I("barcode", 18)} Ranger et scanner le suivant</button>
         <button class="bouton secondaire" id="sp-fini" type="button" style="margin-top:8px">${I("check", 18)} Ranger</button>
       </form>`;
