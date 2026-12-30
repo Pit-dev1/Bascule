@@ -122,12 +122,12 @@
   const ONGLET_DE = (page) =>
     page === "accueil" ? "accueil"
     : ["repas", "analyse", "courses", "placard"].includes(page) || page.startsWith("menus") ? "manger"
-    : ["sport", "guidee", "chrono", "activite"].includes(page) ? "bouger"
+    : ["sport", "guidee", "chrono", "carnet", "activite"].includes(page) ? "bouger"
     : ["poids", "bilan", "regularite"].includes(page) ? "progres"
     : page.startsWith("profil") ? "profil" : "accueil";
   const SOUS_ONGLETS = {
     manger: [["menus-semaine", "Semaine", (pg) => pg.startsWith("menus")], ["repas", "Journal", (pg) => pg === "repas" || pg === "analyse"], ["courses", "Courses"], ["placard", "Placard"]],
-    bouger: [["sport", "Séance", (pg) => pg === "sport" || pg === "guidee" || pg === "chrono"], ["activite", "Activité"]],
+    bouger: [["sport", "Séance", (pg) => pg === "sport" || pg === "guidee" || pg === "chrono" || pg === "carnet"], ["activite", "Activité"]],
     progres: [["poids", "Poids"], ["bilan", "Bilan"], ["regularite", "Régularité"]],
   };
   const TITRES = { manger: "Manger", bouger: "Bouger", progres: "Progrès", profil: "Moi" };
@@ -212,7 +212,7 @@
     const cible = Defil.page === page ? Page.y() : memo && Date.now() - memo.t < OUBLI_ONGLET ? memo.y : 0;
     Defil.verrou = true;
     Defil.page = page;
-    ({ accueil: ecranAccueil, poids: ecranPoids, regularite: ecranRegularite, sport: ecranSport, chrono: ecranChrono, activite: ecranActivite, guidee: ecranGuidee, repas: () => window.EcranRepas.afficher(), analyse: () => window.Analyse.ecranSemaine(), courses: () => window.EcranCourses.afficher(), placard: () => window.EcranCourses.placard(), menus: () => window.EcranMenus.afficher(), "menus-questionnaire": () => window.EcranMenus.questionnaire(false), "menus-semaine": () => window.EcranMenus.ecranSemaine(), bilan: () => window.EcranBilan.afficher(), profil: () => ecranProfil(false) }[page] || (page.startsWith("profil-") ? () => ecranProfil(false, page.slice(7)) : ecranAccueil))();
+    ({ accueil: ecranAccueil, poids: ecranPoids, regularite: ecranRegularite, sport: ecranSport, chrono: ecranChrono, activite: ecranActivite, guidee: ecranGuidee, carnet: ecranCarnet, repas: () => window.EcranRepas.afficher(), analyse: () => window.Analyse.ecranSemaine(), courses: () => window.EcranCourses.afficher(), placard: () => window.EcranCourses.placard(), menus: () => window.EcranMenus.afficher(), "menus-questionnaire": () => window.EcranMenus.questionnaire(false), "menus-semaine": () => window.EcranMenus.ecranSemaine(), bilan: () => window.EcranBilan.afficher(), profil: () => ecranProfil(false) }[page] || (page.startsWith("profil-") ? () => ecranProfil(false, page.slice(7)) : ecranAccueil))();
     CH.majBarre(CH.actif);
     restaurerDefil(cible);
   }
@@ -853,6 +853,50 @@
     return { minutes, libelle: cardio.map((a) => `${a.type === "montre" ? "montre" : a.nom.toLowerCase()} ${a.minutes} min`).join(" + ") };
   }
 
+  // ---------------- Carnet de progression (js/progression.js) ----------------
+  const PG = window.Progression;
+  const seanceEnreg = (date) => etat.seances.find((x) => x.date === date);
+  // Sous un exercice de renforcement : la dernière fois, ce qui est noté, et la saisie
+  function perfHTML(it, notes, saisie) {
+    const o = it.objectif, note = PG.nettoyer(notes)[it.id];
+    if (!saisie) return note ? `<div class="perf"><div class="perf-ligne"><span>${I("check", 16)} Fait : <b>${esc(PG.texte(note, it.id))}</b></span></div></div>` : "";
+    const dern = o?.derniere && `Dernière fois (${dateFr(o.derniere.date, { day: "numeric", month: "short" })}) : ${PG.texte(o.derniere, it.id)}.`;
+    return `<div class="perf" data-perf="${it.id}">
+      ${dern ? `<div class="doux">${esc(dern)} ${esc(o.raison || "")}</div>` : ""}
+      ${o?.plusDur ? `<button type="button" class="lien perf-dur" data-plus-dur="${o.plusDur}" data-origine="${it.origine || it.id}" hidden></button>` : ""}
+      <div class="perf-ligne">${note ? `<span>${I("check", 16)} Noté : <b>${esc(PG.texte(note, it.id))}</b></span>` : ""}
+        <button type="button" class="puce-btn petit" data-noter>${I("pencil", 16)} ${note ? "Modifier" : "Noter ce que j'ai fait"}</button></div>
+    </div>`;
+  }
+  function saisiePerf(it, tours, notes) {
+    const o = it.objectif, note = notes[it.id], temps = it.mesure === "temps";
+    const n = Math.max(tours, note?.series?.length || 0);
+    const vals = [...Array(n)].map((_, i) => (note ? note.series[i] ?? "" : o?.series?.[i] ?? o?.bas ?? ""));
+    const kg = note ? note.kg : o?.kg;
+    return `<div class="perf-saisie">
+      <div class="doux">${temps ? "Secondes tenues" : "Répétitions"} à chaque tour${window.EXERCICES.find((e) => e.id === it.id)?.cotes ? ", par côté" : ""}. Laisse vide un tour non fait.</div>
+      <div class="perf-cases">${vals.map((v, i) => `<label>Tour ${i + 1}<input data-tour type="text" inputmode="numeric" maxlength="3" value="${v}"></label>`).join("")}
+        ${PG.aCharge(it.id) ? `<label>Kilos<input data-kg type="text" inputmode="decimal" maxlength="6" value="${kg ? String(kg).replace(".", ",") : ""}" placeholder="kg"></label>` : ""}</div>
+      <div class="ligne"><button type="button" class="bouton petit" data-garder>Enregistrer</button><button type="button" class="bouton petit secondaire" data-fermer>Annuler</button>${note ? `<button type="button" class="bouton petit secondaire" data-effacer>Effacer</button>` : ""}</div>
+    </div>`;
+  }
+
+  function ecranCarnet() {
+    const liste = PG.carnet(etat.seances);
+    ecran.innerHTML = `
+      <div class="ligne" style="margin:8px 0 4px"><a class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" href="#sport" style="flex:none">‹ Séance</a><span></span></div>
+      <h2 class="titre-ico">${I("history", 24)} Carnet de progression</h2>
+      ${liste.length ? `<p class="doux">Touche un exercice pour voir toutes tes séances.</p>` + liste.map((x) => {
+        const h = x.historique, prem = h[h.length - 1];
+        return `<details class="carte carnet"><summary><b>${esc(x.nom)}</b>
+          <span class="doux">Dernière fois : ${esc(PG.texte(h[0], x.id))}</span>
+          <span class="doux">${h.length > 1 ? `Au début : ${esc(PG.texte(prem, x.id))}` : "Noté une fois"}</span></summary>
+          <div class="doux" style="margin-top:8px">Meilleur tour : ${esc(PG.texte(x.meilleur, x.id))} le ${dateFr(x.meilleur.date)}</div>
+          ${h.map((s) => `<div class="entree"><span style="flex:1">${esc(PG.texte(s, x.id))}${s.leger ? `<span class="doux"> · semaine allégée</span>` : ""}</span><span class="doux" style="flex:none">${dateFr(s.date, { day: "numeric", month: "short" })}</span></div>`).join("")}
+        </details>`;
+      }).join("") : `<div class="carte"><p style="margin:0">Rien de noté pour l'instant. Pendant ta prochaine séance, touche « Noter ce que j'ai fait » sous un exercice, ou note chaque tour pendant la séance guidée. La fois d'après, l'appli te dira quoi viser.</p></div>`}`;
+  }
+
   // ================================================================
   //  SPORT
   // ================================================================
@@ -885,7 +929,9 @@
     const date = etat.dateSport, auj = aujourdhui();
     const enreg = etat.seances.find((x) => x.date === date);
     const choix = choixDuJour(date, etat.lieuSport);
-    const seance = enreg?.terminee && enreg.contenu ? enreg.contenu : P.seanceDuJour(p, date, s.actuel, etat.lieuSport, { ...choix.actuel, cardioFait: cardioFait(date), renfoFait: renfoFait(date) });
+    // séance rouverte avec « Modifier » : on garde les mêmes exercices, sinon les notes n'iraient plus avec
+    const rouverte = enreg?.contenu && !enreg.terminee && sessionStorage.getItem("rouverte_" + date) === etat.lieuSport + choix.historique.length;
+    const seance = enreg?.contenu && (enreg.terminee || rouverte) ? enreg.contenu : PG.preparer(P.seanceDuJour(p, date, s.actuel, etat.lieuSport, { ...choix.actuel, cardioFait: cardioFait(date), renfoFait: renfoFait(date) }), etat.seances);
     const modifiable = seance.type !== "repos" && !enreg?.terminee;
 
     // Semaine (lundi -> dimanche) contenant la date choisie
@@ -897,6 +943,9 @@
     const libresSemaine = jours.flatMap((j) => activitesRetenuesDu(j));
     const minutesSemaine = faitesSemaine.reduce((t, x) => t + (x.duree_min || 0), 0) + libresSemaine.reduce((t, a) => t + Number(a.minutes || 0), 0);
     const cocheKey = "coches_" + date;
+    const notes = enreg?.terminee ? seance.perf || {} : PG.lireNotes(date, enreg);
+    const saisiePossible = seance.type !== "repos" && !enreg?.terminee && date <= auj;
+    const detailVise = (it) => (!enreg?.terminee && it.objectif?.series ? "Vise " + PG.texte(it.objectif, it.id) : it.detail);
     const coches = new Set(JSON.parse(localStorage.getItem(cocheKey) || "[]"));
     let n = 0;
 
@@ -929,6 +978,7 @@
         </div>` : ""}
         ${seance.type !== "repos" ? `<button class="bouton" id="guidee">${I("player-play", 20)} Lancer la séance guidée (chrono)</button>` : ""}
         <a class="bouton secondaire" href="#chrono" style="margin-top:8px">${I("stopwatch", 20)} Minuteur libre (intervalles)</a>
+        <a class="bouton secondaire" href="#carnet" style="margin-top:8px">${I("history", 20)} Carnet de progression</a>
       </div>
 
       ${seance.blocs.map((b) => `
@@ -937,10 +987,11 @@
           ${b.items.map((it) => { const k = "e" + n++; return `
             <div class="exo ${coches.has(k) ? "coche" : ""}">
               ${seance.type !== "repos" ? `<input type="checkbox" data-k="${k}" ${coches.has(k) ? "checked" : ""}>` : ""}
-              <div style="flex:1"><div class="nom">${esc(it.nom)}</div><div class="detail">${esc(it.detail)}</div></div>
+              <div style="flex:1"><div class="nom">${esc(it.nom)}</div><div class="detail">${esc(detailVise(it))}</div></div>
               ${window.Gestes?.existe(it.id) ? `<button type="button" class="geste-mini" data-zoom-geste aria-label="Agrandir l'animation de ${esc(it.nom)}">${window.Gestes.figure(it.id, 92)}</button>` : ""}
               ${modifiable && it.id ? `<button class="echanger" type="button" data-swap="${it.id}" data-origine="${it.origine || it.id}" aria-label="Remplacer cet exercice">${I("arrows-shuffle", 18)}</button>` : ""}
               ${it.consigne ? `<div class="consigne">${esc(it.consigne)}</div>` : ""}
+              ${b.type === "circuit" && it.id ? perfHTML(it, notes, saisiePossible) : ""}
             </div>${circuitHTML(it.id)}`; }).join("")}
           ${b.note ? `<p class="doux" style="margin-bottom:0">${I("bulb", 16)} ${esc(b.note)}</p>` : ""}
         </div>`).join("")}
@@ -957,7 +1008,7 @@
           <div class="ligne">
             <div><label>Durée réelle (min)</label><input type="number" name="duree" value="${etat.dureeChrono?.date === date ? etat.dureeChrono.min : seance.dureeEstimee}" min="1" max="300" inputmode="numeric"></div>
           </div>
-          <label>Note (facultatif)</label><input name="note" placeholder="Ex : 12 kg à la presse">
+          <label>Note (facultatif)</label><input name="note" placeholder="Ex : bien dormi, bonne énergie">
           <button class="bouton">Valider la séance</button>
         </form>`}
 
@@ -1007,6 +1058,35 @@
       if (!confirm("Supprimer cette séance libre ?")) return;
       await DB.supprimerActivite(b.dataset.supprLibre); await rafraichirActivites(); router();
     }));
+    // Carnet : ouvrir la saisie sous l'exercice, sans redessiner toute la page
+    const items = seance.blocs.filter((b) => b.type === "circuit").flatMap((b) => b.items.map((it) => ({ it, tours: b.tours || 2 })));
+    const garderPerf = (zone, it) => {
+      const series = [...zone.querySelectorAll("[data-tour]")].map((x) => PG.nombre(x.value));
+      const perf = PG.nettoyer({ [it.id]: { unite: it.mesure === "temps" ? "temps" : "reps", series, kg: PG.nombre(zone.querySelector("[data-kg]")?.value), leger: it.objectif?.leger } })[it.id];
+      if (perf) PG.noter(date, enreg, it.id, perf);
+      return perf;
+    };
+    const brancherPerf = (zone) => {
+      const { it, tours } = items.find((x) => x.it.id === zone.dataset.perf);
+      const redessiner = () => { zone.outerHTML = perfHTML(it, PG.lireNotes(date, enreg), true); brancherPerf($(`[data-perf="${it.id}"]`)); };
+      const dur = zone.querySelector("[data-plus-dur]");
+      const cible = dur && modifiable && P.alternatives(p, seance, it.id, s.actuel).find((e) => e.id === dur.dataset.plusDur);
+      if (cible) { dur.hidden = false; dur.textContent = `Passer à « ${cible.nom} »`; dur.onclick = () => appliquerChoix({ ...choix.actuel, remplacements: { ...choix.actuel.remplacements, [dur.dataset.origine]: cible.id } }); }
+      zone.querySelector("[data-noter]").onclick = () => {
+        zone.innerHTML = saisiePerf(it, tours, PG.lireNotes(date, enreg));
+        zone.querySelectorAll("input").forEach((x) => { x.oninput = () => (zone.dataset.touche = "1"); x.onfocus = () => x.select(); });
+        zone.querySelector("[data-garder]").onclick = () => {
+          if (!garderPerf(zone, it)) return toast("Indique au moins un tour");
+          const c = zone.closest(".exo").querySelector("[data-k]");
+          if (c && !c.checked) { c.checked = true; c.onchange(); }
+          redessiner();
+        };
+        zone.querySelector("[data-fermer]").onclick = redessiner;
+        const eff = zone.querySelector("[data-effacer]");
+        if (eff) eff.onclick = () => { PG.noter(date, enreg, it.id, null); redessiner(); };
+      };
+    };
+    $$("[data-perf]").forEach(brancherPerf);
     const appliquerChoix = (nouveau) => { choix.enregistrer(nouveau); localStorage.removeItem(cocheKey); router(); };
     $("#changer") && ($("#changer").onclick = () => appliquerChoix({ variante: (choix.actuel.variante || 0) + 1, remplacements: {} }));
     $("#annuler") && ($("#annuler").onclick = () => { choix.annuler(); localStorage.removeItem(cocheKey); router(); });
@@ -1019,6 +1099,8 @@
       toast(`Remplacé par : ${e.nom}`);
     }));
     $("#refaire") && ($("#refaire").onclick = async () => {
+      etat.lieuSport = enreg.lieu || etat.lieuSport;
+      sessionStorage.setItem("rouverte_" + date, etat.lieuSport + choixDuJour(date, etat.lieuSport).historique.length);
       await DB.enregistrerSeance({ ...enreg, terminee: false });
       etat.seances = await DB.listerSeances(); router();
     });
@@ -1032,9 +1114,13 @@
         if (!ressenti) return toast("Choisis ton ressenti");
         const fd = new FormData(f);
         const { id, user_id, ...base } = enreg || {};
-        await DB.enregistrerSeance({ ...base, date, lieu: etat.lieuSport, type: seance.type, contenu: seance, terminee: true, ressenti, douleur: !!fd.get("douleur"), duree_min: Number(fd.get("duree")) || null, note: fd.get("note") || null });
+        // une saisie commencée mais pas enregistrée compte aussi
+        $$("[data-perf][data-touche]").forEach((z) => z.querySelector("[data-tour]") && garderPerf(z, items.find((x) => x.it.id === z.dataset.perf).it));
+        const perf = PG.nettoyer(PG.lireNotes(date, enreg));
+        await DB.enregistrerSeance({ ...base, date, lieu: etat.lieuSport, type: seance.type, contenu: { ...seance, perf }, terminee: true, ressenti, douleur: !!fd.get("douleur"), duree_min: Number(fd.get("duree")) || null, note: fd.get("note") || null });
         etat.seances = await DB.listerSeances();
         localStorage.removeItem(cocheKey);
+        PG.oublierNotes(date);
         await ajusterNiveau(date, !!fd.get("douleur"));
         router();
       };
@@ -1500,6 +1586,7 @@
         <div class="ch-phase" id="ch-phase"></div>
         <div class="ch-nom" id="ch-nom"></div>
         <div class="ch-detail" id="ch-detail"></div>
+        <div class="ch-perf" id="ch-perf" hidden></div>
         <div class="ch-anneau" id="ch-anneau">
           <div class="ch-temps-haut" id="ch-temps-haut"></div>
           <div class="ch-cercle">
@@ -1525,6 +1612,34 @@
     Page.aller(0);
     const el = (id) => document.getElementById(id);
 
+    // Pendant la récupération : noter le tour qui vient d'être fait
+    let perfAffichee = -1;
+    const majPerf = () => {
+      const i = m.i;
+      if (perfAffichee === i) return;
+      perfAffichee = i;
+      const fait = m.etapes[i].phase === "repos" ? m.etapes[i - 1] : null;
+      const p = m.infos.route === "guidee" && fait?.perf && fait.cote !== "gauche" ? fait.perf : null;
+      const zone = el("ch-perf");
+      zone.hidden = !p;
+      if (!p) return (zone.innerHTML = "");
+      const enreg = seanceEnreg(m.infos.date), deja = PG.lireNotes(m.infos.date, enreg)[p.id];
+      const pas = p.unite === "temps" ? PG.R.pasTemps : 1;
+      let note = !!deja?.series?.[p.tour - 1], v = note ? deja.series[p.tour - 1] : p.valeur, kg = deja ? deja.kg : p.kg;
+      const garder = () => { PG.noterTour(m.infos.date, enreg, p, v, kg); note = true; };
+      const reglage = (nom, quoi, valeur) => `<div class="ligne ch-reglage"><span>${nom}</span>
+        <div class="ch-compteur"><button type="button" data-${quoi}="-1" aria-label="${nom} : moins">−</button><b>${valeur}</b><button type="button" data-${quoi}="1" aria-label="${nom} : plus">+</button></div></div>`;
+      const rendre = () => {
+        zone.innerHTML = reglage(p.unite === "temps" ? "Secondes tenues" : "Répétitions faites", "v", v)
+          + (PG.aCharge(p.id) ? reglage("Kilos", "kg", kg ? PG.kgFr(kg).replace(" kg", "") : "—") : "")
+          + `<button type="button" class="bouton secondaire" data-garder ${note ? "disabled" : ""}>${note ? `${I("check", 18)} Tour noté` : "Noter ce tour"}</button>`;
+        zone.querySelectorAll("[data-v]").forEach((b) => (b.onclick = () => { v = Math.max(1, v + Number(b.dataset.v) * pas); if (note) garder(); rendre(); }));
+        zone.querySelectorAll("[data-kg]").forEach((b) => (b.onclick = () => { kg = Math.max(0, (kg || 0) + Number(b.dataset.kg) * PG.pasCharge(p.id)) || null; if (note) garder(); rendre(); }));
+        zone.querySelector("[data-garder]").onclick = () => { garder(); rendre(); };
+      };
+      rendre();
+    };
+
     m.vue = () => {
       if (!el("ch")) { m.vue = null; return; }
       const e = m.etape, n = m.prochaine, reste = m.restantEtape;
@@ -1543,6 +1658,7 @@
       const g = cible && window.Gestes?.existe(cible.id) ? cible.id : "";
       if (el("ch-geste").dataset.id !== g) { el("ch-geste").dataset.id = g; el("ch-geste").innerHTML = g ? window.Gestes.figure(g, 200) : ""; el("ch-anneau").classList.toggle("avec-geste", !!g); }
       el("ch-suivant").innerHTML = n ? `Ensuite : <b>${esc(n.nom)}</b>${n.phase === "travail" && n.detail && n.reps ? " · " + esc(n.detail) : ""}` : "Dernière étape";
+      majPerf();
       el("ch-play").innerHTML = I(m.enPause ? "player-play" : "player-pause", 30);
       el("ch-fait").hidden = !(e.phase === "travail" && e.reps && !m.enPause);
       const tot = m.dureeTotale, fait = m.tempsTotal;

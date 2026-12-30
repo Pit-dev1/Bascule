@@ -562,6 +562,24 @@ details.carte summary { cursor: pointer; }
 .plat-ing { gap: 8px; align-items: center; }
 .plat-ing input { margin: 0; padding: 8px; text-align: right; }
 
+/* ---------- Carnet de progression ---------- */
+.perf { order: 6; flex-basis: 100%; padding-left: 36px; font-size: .8125rem; }
+.perf .doux { font-size: .8125rem; }
+.perf-ligne { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.perf-ligne .ico { vertical-align: -3px; }
+.perf-ligne > span .ico { color: var(--succes); }
+.perf-dur { padding: 8px 0; font-size: .8125rem; text-align: left; }
+.perf-cases { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.perf-cases label { width: 64px; margin: 0; font-size: .75rem; }
+.perf-cases input { margin-top: 4px; padding: 8px; text-align: center; font-size: 1rem; }
+.ch-perf { margin: 4px 0 12px; }
+.ch-perf .ch-reglage { text-align: left; padding: 4px 0 8px; border: 0; }
+.ch-perf .bouton { margin: 0; }
+.ch-perf .bouton:disabled { opacity: 1; border-color: transparent; }
+.carnet summary { cursor: pointer; display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.carnet summary + .doux { margin-bottom: 8px; }
+.carnet summary::-webkit-details-marker { display: none; }
+
 /* Bouton retour des pages filles : la flèche de l'en-tête le remplace (app.js › cibleRetour « appuie » dessus) */
 .retour-page { position: absolute !important; width: 1px !important; height: 1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); border: 0 !important; }
 .graphe-legende { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font-size: .8125rem; color: var(--doux); }

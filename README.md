@@ -177,6 +177,7 @@ Garmin ne donne pas d'accès officiel aux particuliers : la fonction **« garmin
 | Améliorer la lecture des tickets de caisse (mots reconnus pour chaque ingrédient) | `js/tickets.js` (tableau `ALIAS`, en haut) |
 | Ajouter, retirer ou modifier un exercice ou un matériel | `js/exercices.js` |
 | Changer les séries, répétitions et temps de repos par niveau | `js/programme.js` (tableau `RENFO`, en haut) |
+| Changer la vitesse de progression (répétitions, kilos, semaine allégée) | `js/progression.js` (tableaux `R` et `CHARGES`, en haut) |
 | Changer les couleurs | `css/style.css` (variables en haut) |
 | Modifier les écrans | `js/app.js` |
 
