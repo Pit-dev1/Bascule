@@ -92,30 +92,22 @@
   // et l'appli remonte en haut si on la quitte plus de 15 min (autre appli, veille).
   const Defil = { pos: {}, page: null, verrou: false, quitteA: 0 };
   const OUBLI_ONGLET = 10 * 60e3, OUBLI_APPLI = 15 * 60e3;
-  // téléphone couché (même condition que .ecran-couche dans style.css)
-  const PAYSAGE = window.matchMedia("(orientation: landscape) and (max-height: 500px) and (pointer: coarse)");
-  window.addEventListener("scroll", () => { if (Defil.page && !Defil.verrou && !PAYSAGE.matches) Defil.pos[Defil.page] = { y: window.scrollY, t: Date.now() }; }, { passive: true });
+  window.addEventListener("scroll", () => { if (Defil.page && !Defil.verrou && Page.stable()) Defil.pos[Defil.page] = { y: Page.y(), t: Date.now() }; }, { passive: true, capture: true });
   // Remet la page à la hauteur y, en réessayant tant que le contenu (chargé après coup) n'est pas assez haut
   function restaurerDefil(y) {
     Defil.verrou = true;
     let essais = 0;
     const aller = () => {
-      window.scrollTo(0, y);
-      if (Math.abs(window.scrollY - y) > 2 && essais++ < 40) return setTimeout(aller, 50);
+      Page.aller(y);
+      if (Math.abs(Page.y() - y) > 2 && essais++ < 40) return setTimeout(aller, 50);
       Defil.verrou = false;
-      if (Defil.page) Defil.pos[Defil.page] = { y: window.scrollY, t: Date.now() };
+      if (Defil.page) Defil.pos[Defil.page] = { y: Page.y(), t: Date.now() };
     };
     requestAnimationFrame(aller);
   }
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") { Defil.quitteA = Date.now(); return; }
-    if (Defil.quitteA && Date.now() - Defil.quitteA > OUBLI_APPLI) { Defil.pos = {}; window.scrollTo(0, 0); }
-  });
-
-  // Téléphone couché puis redressé : on revient à la même hauteur dans la page
-  PAYSAGE.addEventListener("change", () => {
-    const memo = Defil.pos[Defil.page];
-    if (!PAYSAGE.matches && memo) restaurerDefil(memo.y);
+    if (Defil.quitteA && Date.now() - Defil.quitteA > OUBLI_APPLI) { Defil.pos = {}; Page.aller(0); }
   });
 
   // ---------------- Pas de zoom ----------------
@@ -217,7 +209,7 @@
     majEntete(page);
     // même écran redessiné (action, changement de séance, retour dans l'appli) : on garde la position
     const memo = Defil.pos[page];
-    const cible = Defil.page === page ? window.scrollY : memo && Date.now() - memo.t < OUBLI_ONGLET ? memo.y : 0;
+    const cible = Defil.page === page ? Page.y() : memo && Date.now() - memo.t < OUBLI_ONGLET ? memo.y : 0;
     Defil.verrou = true;
     Defil.page = page;
     ({ accueil: ecranAccueil, poids: ecranPoids, regularite: ecranRegularite, sport: ecranSport, chrono: ecranChrono, activite: ecranActivite, guidee: ecranGuidee, repas: () => window.EcranRepas.afficher(), analyse: () => window.Analyse.ecranSemaine(), courses: () => window.EcranCourses.afficher(), placard: () => window.EcranCourses.placard(), menus: () => window.EcranMenus.afficher(), "menus-questionnaire": () => window.EcranMenus.questionnaire(false), "menus-semaine": () => window.EcranMenus.ecranSemaine(), bilan: () => window.EcranBilan.afficher(), profil: () => ecranProfil(false) }[page] || (page.startsWith("profil-") ? () => ecranProfil(false, page.slice(7)) : ecranAccueil))();
@@ -259,7 +251,7 @@
   // Vitesse du doigt (px/s) sur les 80 dernières ms, et distance qu'il parcourrait sur sa lancée
   const vitesse = (h) => { const b = h[h.length - 1], a = h.find((p) => b.t - p.t < 80) || b; return b.t > a.t ? ((b.v - a.v) / (b.t - a.t)) * 1000 : 0; };
   const lancee = (v) => (v / 1000) * 0.995 / (1 - 0.995);
-  const BORD = 30, SEUIL = () => Math.min(110, window.innerWidth * 0.3);
+  const BORD = 30, SEUIL = () => Math.min(110, Page.largeur() * 0.3);
   let geste = null;
   function poserGeste(dx, anim) {
     const t = anim ? "transform .22s cubic-bezier(.22, 1, .36, 1), opacity .22s cubic-bezier(.22, 1, .36, 1)" : "none";
@@ -273,14 +265,16 @@
   }
   document.addEventListener("touchstart", (e) => {
     geste = null;
-    if (e.touches.length !== 1 || e.touches[0].clientX > BORD) return;
+    if (e.touches.length !== 1) return;
+    const d = Page.doigt(e.touches[0]);
+    if (d.x > BORD) return;
     if (document.body.classList.contains("sans-entete") || !document.getElementById("feuille-ajout").hidden) return;
     const cible = cibleRetour();
-    if (cible) geste = { x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, sens: null, cible, h: [{ v: 0, t: e.timeStamp }] };
+    if (cible) geste = { x0: d.x, y0: d.y, dx: 0, sens: null, cible, h: [{ v: 0, t: e.timeStamp }] };
   }, { passive: true });
   document.addEventListener("touchmove", (e) => {
     if (!geste) return;
-    const t = e.touches[0], dx = t.clientX - geste.x0, dy = t.clientY - geste.y0;
+    const t = Page.doigt(e.touches[0]), dx = t.x - geste.x0, dy = t.y - geste.y0;
     if (geste.sens === null) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       geste.sens = dx > Math.abs(dy) ? "h" : "v";      // vers la droite et plutôt à l'horizontale
@@ -298,7 +292,7 @@
     // un petit coup rapide suffit ; revenir en arrière avant de lâcher annule
     const v = g.dx && g.h.length ? vitesse(g.h) : 0;
     if (v < -200 || g.dx + lancee(v) < SEUIL()) { poserGeste(0, true); return; }
-    poserGeste(window.innerWidth * 0.5, true);
+    poserGeste(Page.largeur() * 0.5, true);
     ecran.style.opacity = "0.3";
     setTimeout(() => {
       g.cible.click();
@@ -512,7 +506,7 @@
       $("#perso-defaut").onclick = () => { localStorage.removeItem("accueil_cartes"); router(); };
     };
     if (dispo.length) dessiner();
-    window.scrollTo(0, 0);
+    Page.aller(0);
   }
 
   const OBJECTIF_PAS = 8000;   // modifiable dans config.js : objectifPas: 10000
@@ -799,7 +793,7 @@
     ];
     if (s.rythme > 0.05 && fin > der.x) datasets.push({ label: "Tendance", data: [der, { x: fin, y: der.y - s.rythme * ((fin - der.x) / (7 * 864e5)) }], borderColor: coul + "80", borderDash: [2, 5], borderWidth: 2, ...trait });
     const police = { family: "Manrope, system-ui, sans-serif", size: 12 };
-    const g = new Chart(document.getElementById(id), {
+    const g = new Chart(Page.mesurable(document.getElementById(id)), {
       type: "line",
       data: { datasets },
       options: {
@@ -1528,7 +1522,7 @@
         <button class="lien" id="ch-stop">Arrêter</button>
       </div>`;
     brancherInterrupteurs();
-    window.scrollTo(0, 0);
+    Page.aller(0);
     const el = (id) => document.getElementById(id);
 
     m.vue = () => {

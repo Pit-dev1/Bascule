@@ -198,7 +198,7 @@
     dateJour ||= aujourdhui();
     const date = dateJour;
     // redessin du même jour (ajout, suppression, repli) : on garde l'écran et la position
-    const yAvant = window.scrollY, redessin = !!ecran.querySelector(".repas-carte");
+    const yAvant = Page.y(), redessin = !!ecran.querySelector(".repas-carte");
     if (!redessin) ecran.innerHTML = `<p class="doux centre" style="margin-top:32px">Chargement…</p>`;
     let d;
     try { d = await donneesJour(date); }
@@ -283,7 +283,7 @@
     if (redessin) A().restaurerDefil(yAvant);
     else if (yJour != null) { A().restaurerDefil(yJour); yJour = null; }
     $$("[data-jour]").forEach((b) => (b.onclick = () => { dateJour = ajouterJours(date, Number(b.dataset.jour)); afficher(); }));
-    $$("[data-ajout]").forEach((b) => (b.onclick = () => { yJour = window.scrollY; ouvrirAjout(b.dataset.ajout); }));
+    $$("[data-ajout]").forEach((b) => (b.onclick = () => { yJour = Page.y(); ouvrirAjout(b.dataset.ajout); }));
     $$("[data-plier]").forEach((b) => (b.onclick = () => {
       const r = replies(); r.has(b.dataset.plier) ? r.delete(b.dataset.plier) : r.add(b.dataset.plier);
       try { localStorage.setItem("repas_replies", JSON.stringify([...r])); } catch (e) {}
@@ -348,7 +348,7 @@
     window.EcranRepas.vue = "ajout";
     const { ecran, esc } = A();
     let onglet = ongletAjout, favoris = [], recents = [], plats = null;
-    window.scrollTo(0, 0);
+    Page.aller(0);
     ecran.innerHTML = `
       <div class="ligne" style="margin:8px 0 12px"><button class="bouton petit secondaire retour-page" tabindex="-1" aria-hidden="true" id="retour" style="flex:none">‹ Retour</button>
         <select id="repas-choix" aria-label="Repas">${REPAS.map((r) => `<option value="${r.id}" ${r.id === repas ? "selected" : ""}>${r.nom}</option>`).join("")}</select></div>
@@ -517,7 +517,7 @@
           afficher();
         } catch (e) { A().toast("Erreur : " + e.message, 5000); }
       };
-      window.scrollTo(0, 0);
+      Page.aller(0);
     }
   }
 
