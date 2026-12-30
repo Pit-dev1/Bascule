@@ -423,11 +423,35 @@
     squat: "squat", goblet_squat: "squat", kb_swing: "swing", curl_halteres: "curl",
     marche_place: "marche", marche_ext: "marche", tapis_marche: "marche", jogging: "jogging", natation: "natation", pas_chasses: "lateral",
   };
+  // Exercices joués par le mannequin 3D musclé (bibliothèque libre TalktoFit, voir data/gestes/LICENSE ;
+  // les mouvements « bascule-… » ont été ajoutés pour cette appli)
+  // → nom du mouvement dans data/gestes/clips. Prioritaire sur la capture Mixamo ci-dessus.
+  const EXOS3D = {
+    squat: "bodyweight-squat", goblet_squat: "dumbbell-goblet-squat", assis_debout: "bascule-sit-to-stand",
+    squat_chaise: "bascule-chair-squat", montee_step: "bodyweight-step-up", fente_arriere_appui: "bascule-supported-reverse-lunge",
+    chaise_murale: "wall-sit", presse_cuisses: "machine-leg-press", leg_extension: "machine-leg-extension",
+    leg_curl: "seated-leg-curl", pont_fessier: "glute-bridge", abduction_debout: "bascule-supported-hip-abduction",
+    abduction_elastique: "banded-monster-walk", souleve_roumain: "dumbbell-stiff-leg-deadlift", kb_swing: "kettlebell-swing",
+    pompes_inclinees: "incline-push-up", pompes_genoux: "bodyweight-knee-push-ups", developpe_halteres_assis: "dumbbell-seated-overhead-press",
+    chest_press: "machine-chest-press", shoulder_press: "selectorized-overhead-press-machine", rowing_haltere: "dumbbell-single-arm-row",
+    tirage_vertical: "lat-pulldown", rowing_machine: "machine-seated-cable-row", face_pull: "cable-rope-face-pulls",
+    curl_halteres: "dumbbell-curl", dead_bug: "dead-bug", bird_dog: "bird-dog",
+    planche: "front-plank-on-elbows", pallof: "pallof-press", marche_place: "bascule-march-in-place",
+    marche_ext: "bascule-brisk-walk", velo: "upright-stationary-bike", elliptique: "elliptical",
+    rameur: "steady-state-rowing-machine", tapis_marche: "incline-treadmill-walk", stepper: "stair-climber",
+    natation: "freestyle-swim", jogging: "long-run", cercles_bras: "arm-circles-front-back",
+    boxe: "shadow-boxing", etir_pectoraux: "bascule-doorway-chest-stretch", pompes_mur: "bascule-wall-push-up",
+    gainage_mur: "bascule-wall-plank", cardio_maison: "bascule-high-knees-march", genoux_hauts: "bascule-high-knees-march",
+    marche_bras: "bascule-march-arms-up", etir_mollets: "bascule-wall-calf-stretch", etir_cuisses: "bascule-standing-quad-stretch",
+    etir_ischios_assis: "bascule-seated-hamstring-stretch", rotations_bassin: "bascule-hip-circles", respiration: "bascule-belly-breathing",
+    pas_chasses: "bascule-side-steps", extension_genou_assis: "bascule-seated-leg-extension", planche_genoux: "bascule-knee-plank",
+    developpe_elastique: "bascule-band-chest-press", rowing_elastique: "bascule-band-standing-row", velo_allonge: "bascule-recumbent-bike",
+  };
   let nId = 0;
   function figure(id, taille = 160) {
     const g = geste(id); if (!g) return "";
-    const n = ++nId, vue = ANIM[g].vue ?? 32, mo = MOCAP[id];
-    return `<svg class="geste" data-geste="${g}"${mo ? ` data-mocap="${mo}"` : ""} data-vue="${vue}" data-n="${n}" viewBox="0 0 220 210" width="${taille}" height="${Math.round((taille * 210) / 220)}" role="img" aria-label="Animation 3D du mouvement, glisser pour tourner" style="touch-action:pan-y">
+    const n = ++nId, vue = ANIM[g].vue ?? 32, mo = MOCAP[id], ex = EXOS3D[id];
+    return `<svg class="geste" data-geste="${g}"${ex ? ` data-exo="${ex}"` : ""}${mo ? ` data-mocap="${mo}"` : ""} data-vue="${vue}" data-n="${n}" viewBox="0 0 220 210" width="${taille}" height="${Math.round((taille * 210) / 220)}" role="img" aria-label="Animation 3D du mouvement, glisser pour tourner" style="touch-action:pan-y">
       <defs><radialGradient id="g-peau${n}" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#EEF1F5"/><stop offset="1" stop-color="#BCC5D1"/></radialGradient>
       <radialGradient id="g-ombre${n}"><stop offset="0" stop-color="rgba(14,34,56,.3)"/><stop offset="1" stop-color="rgba(14,34,56,0)"/></radialGradient></defs>
       <polygon data-sol points="${solPts(camera(vue))}" fill="rgba(14,59,102,.07)" stroke="rgba(14,59,102,.14)"/>
@@ -457,6 +481,26 @@
       .then((r) => { mocap = r; mocapEtat = r ? "ok" : "non"; })
       .catch((e) => { console.warn("Gestes 3D indisponibles :", e); mocapEtat = "non"; });
   }
+  // ---------- mannequin 3D musclé (chargé à la demande, exercice par exercice) ----------
+  let exos = null, exosEtat = "";
+  function chargerExos() {
+    if (exosEtat) return;
+    if (typeof WebGLRenderingContext === "undefined") { exosEtat = "non"; return; }
+    exosEtat = "charge";
+    import(new URL("exos3d.js", ICI).href)
+      .then((m) => { exos = m.creer(new URL("../data/gestes", ICI).href); exosEtat = "ok"; })
+      .catch((e) => { console.warn("Exercices 3D indisponibles :", e); exosEtat = "non"; });
+  }
+  function toileExo(svg) {
+    if (svg._toile) return svg._toile;
+    const t = document.createElement("canvas");
+    t.className = "geste geste-3d";
+    t.dataset.toileMocap = ""; t.dataset.vue = "0";
+    t.style.setProperty("--l", svg.getAttribute("width") + "px");
+    t.width = Number(svg.getAttribute("width")); t.height = Number(svg.getAttribute("height"));
+    t.setAttribute("role", "img"); t.setAttribute("aria-label", "Animation 3D du mouvement, glisser pour tourner");
+    return (svg._toile = t);
+  }
   // remplace le bonhomme dessiné par le mannequin 3D (le dessin reste caché derrière, en secours)
   function toileDe(svg) {
     let t = svg.nextElementSibling;
@@ -474,8 +518,18 @@
   function boucle(ms) {
     const svgs = document.querySelectorAll("svg[data-geste]");
     if (!svgs.length) { tourne = false; return; }
-    if (mocapEtat === "" && document.querySelector("svg[data-mocap]")) chargerMocap();
-    if (mocap) document.querySelectorAll("svg[data-mocap]").forEach((svg) => {
+    if (exosEtat === "" && document.querySelector("svg[data-exo]")) chargerExos();
+    if (exos) document.querySelectorAll("svg[data-exo]").forEach((svg) => {
+      const t = toileExo(svg);
+      if (!Page.visible(t.isConnected ? t : svg)) return;
+      try {
+        if (exos.dessiner(t, svg.dataset.exo, calme.matches ? 800 : ms, svg) && !t.isConnected) { svg.after(t); svg.style.display = "none"; }
+      } catch (e) { console.warn(e); exos = null; exosEtat = "non"; document.querySelectorAll("svg[data-exo]").forEach((s) => { s._toile?.remove(); s.style.display = ""; }); }
+    });
+    // la capture Mixamo ne sert plus que pour les exercices absents de la bibliothèque
+    const RESTE = exosEtat === "non" ? "svg[data-mocap]" : "svg[data-mocap]:not([data-exo])";
+    if (mocapEtat === "" && document.querySelector(RESTE)) chargerMocap();
+    if (mocap) document.querySelectorAll(RESTE).forEach((svg) => {
       if (!mocap.clips.includes(svg.dataset.mocap)) return;
       const t = toileDe(svg);
       if (!Page.visible(t)) return;
@@ -510,5 +564,5 @@
     document.addEventListener("click", (e) => { const svg = e.target.closest?.("svg[data-geste], canvas[data-toile-mocap]"); if (svg?.dataset.glisse) { e.stopPropagation(); e.preventDefault(); } }, true);
   }
 
-  window.Gestes = { figure, existe: (id) => !!geste(id), animer, poser, ANIM, GESTE_DE, MOCAP };
+  window.Gestes = { figure, existe: (id) => !!geste(id), animer, poser, ANIM, GESTE_DE, MOCAP, EXOS3D };
 })();

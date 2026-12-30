@@ -6,7 +6,7 @@
 //  droite par rapport au téléphone.
 //  Conséquence : couchée, c'est <body> qui défile et plus la fenêtre, et
 //  les positions du doigt sont tournées. Dans le reste du code, utiliser
-//  Page.y(), Page.aller(y), Page.doigt(t)… et jamais window.scrollY,
+//  Page.y(), Page.aller(y), Page.doigt(t), Page.taille(el)… et jamais window.scrollY,
 //  window.scrollTo ou clientX directement.
 // =====================================================================
 (function () {
@@ -56,6 +56,11 @@
   function visible(el) {
     const r = el.getBoundingClientRect();
     return !!r.width && r.bottom >= 0 && r.top <= window.innerHeight && r.right >= 0 && r.left <= window.innerWidth;
+  }
+  // Taille affichée de l'élément, dans le sens de l'appli
+  function taille(el) {
+    const r = el.getBoundingClientRect();
+    return sens ? { width: r.height, height: r.width } : { width: r.width, height: r.height };
   }
   // Chart.js mesure son cadre avec getBoundingClientRect, qui échange largeur et hauteur une fois tourné
   function mesurable(canvas) {
@@ -125,5 +130,5 @@
   }, { passive: false });
   window.addEventListener("touchcancel", () => { glisse = null; }, { passive: true });
 
-  window.Page = { y, aller, stable, doigt, largeur, haut, visible, mesurable };
+  window.Page = { y, aller, stable, doigt, largeur, haut, visible, taille, mesurable };
 })();
