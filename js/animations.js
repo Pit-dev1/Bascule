@@ -423,23 +423,29 @@
     squat: "squat", goblet_squat: "squat", kb_swing: "swing", curl_halteres: "curl",
     marche_place: "marche", marche_ext: "marche", tapis_marche: "marche", jogging: "jogging", natation: "natation", pas_chasses: "lateral",
   };
-  // Exercices joués par le mannequin 3D musclé (bibliothèque libre TalktoFit, voir data/gestes/LICENSE)
+  // Exercices joués par le mannequin 3D musclé (bibliothèque libre TalktoFit, voir data/gestes/LICENSE ;
+  // les mouvements « bascule-… » ont été ajoutés pour cette appli)
   // → nom du mouvement dans data/gestes/clips. Prioritaire sur la capture Mixamo ci-dessus.
   const EXOS3D = {
-    squat: "bodyweight-squat", goblet_squat: "dumbbell-goblet-squat", assis_debout: "bodyweight-box-squat",
-    squat_chaise: "bodyweight-box-squat", montee_step: "bodyweight-step-up", fente_arriere_appui: "bodyweight-reverse-lunge",
+    squat: "bodyweight-squat", goblet_squat: "dumbbell-goblet-squat", assis_debout: "bascule-sit-to-stand",
+    squat_chaise: "bascule-chair-squat", montee_step: "bodyweight-step-up", fente_arriere_appui: "bascule-supported-reverse-lunge",
     chaise_murale: "wall-sit", presse_cuisses: "machine-leg-press", leg_extension: "machine-leg-extension",
-    leg_curl: "seated-leg-curl", pont_fessier: "glute-bridge", abduction_debout: "band-hip-abduction",
+    leg_curl: "seated-leg-curl", pont_fessier: "glute-bridge", abduction_debout: "bascule-supported-hip-abduction",
     abduction_elastique: "banded-monster-walk", souleve_roumain: "dumbbell-stiff-leg-deadlift", kb_swing: "kettlebell-swing",
     pompes_inclinees: "incline-push-up", pompes_genoux: "bodyweight-knee-push-ups", developpe_halteres_assis: "dumbbell-seated-overhead-press",
     chest_press: "machine-chest-press", shoulder_press: "selectorized-overhead-press-machine", rowing_haltere: "dumbbell-single-arm-row",
     tirage_vertical: "lat-pulldown", rowing_machine: "machine-seated-cable-row", face_pull: "cable-rope-face-pulls",
     curl_halteres: "dumbbell-curl", dead_bug: "dead-bug", bird_dog: "bird-dog",
-    planche: "front-plank-on-elbows", pallof: "pallof-press", marche_place: "hiking",
-    marche_ext: "hiking", velo: "upright-stationary-bike", elliptique: "elliptical",
+    planche: "front-plank-on-elbows", pallof: "pallof-press", marche_place: "bascule-march-in-place",
+    marche_ext: "bascule-brisk-walk", velo: "upright-stationary-bike", elliptique: "elliptical",
     rameur: "steady-state-rowing-machine", tapis_marche: "incline-treadmill-walk", stepper: "stair-climber",
     natation: "freestyle-swim", jogging: "long-run", cercles_bras: "arm-circles-front-back",
-    boxe: "shadow-boxing", etir_pectoraux: "standing-wall-shoulder-opening-stretch",
+    boxe: "shadow-boxing", etir_pectoraux: "bascule-doorway-chest-stretch", pompes_mur: "bascule-wall-push-up",
+    gainage_mur: "bascule-wall-plank", cardio_maison: "bascule-high-knees-march", genoux_hauts: "bascule-high-knees-march",
+    marche_bras: "bascule-march-arms-up", etir_mollets: "bascule-wall-calf-stretch", etir_cuisses: "bascule-standing-quad-stretch",
+    etir_ischios_assis: "bascule-seated-hamstring-stretch", rotations_bassin: "bascule-hip-circles", respiration: "bascule-belly-breathing",
+    pas_chasses: "bascule-side-steps", extension_genou_assis: "bascule-seated-leg-extension", planche_genoux: "bascule-knee-plank",
+    developpe_elastique: "bascule-band-chest-press", rowing_elastique: "bascule-band-standing-row", velo_allonge: "bascule-recumbent-bike",
   };
   let nId = 0;
   function figure(id, taille = 160) {
