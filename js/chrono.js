@@ -129,7 +129,13 @@
         const repos = b.repos ?? 60;
         for (let tour = 1; tour <= tours; tour++) {
           b.items.forEach((it, ie) => {
-            ajout({ phase: "travail", id: it.id, nom: it.nom, detail: it.detail, consigne: it.consigne, duree: it.duree || (it.mesure === "temps" ? 30 : 40), reps: it.mesure !== "temps", bloc: titreCourt, info: `Tour ${tour}/${tours} · exercice ${ie + 1}/${b.items.length}` });
+            // objectif du carnet de progression pour ce tour (js/progression.js)
+            const o = it.objectif, vise = o?.series && (o.series[tour - 1] ?? o.series[o.series.length - 1]);
+            const temps = it.mesure === "temps", prevu = it.duree || (temps ? 30 : 40);
+            const detail = vise ? "Vise " + window.Progression.texte({ unite: o.unite, series: [vise], kg: o.kg }, it.id) : it.detail;
+            const duree = !vise ? prevu : temps ? vise : Math.max(prevu, vise * 3);
+            const perf = o && { id: it.id, tour, unite: o.unite, valeur: vise || o.bas, kg: o.kg, leger: o.leger };
+            ajout({ phase: "travail", id: it.id, nom: it.nom, detail, perf, consigne: it.consigne, duree, reps: it.mesure !== "temps", bloc: titreCourt, info: `Tour ${tour}/${tours} · exercice ${ie + 1}/${b.items.length}` });
             const dernierExo = ie === b.items.length - 1;
             if (!dernierExo) ajout({ phase: "repos", nom: "Transition", detail: "Mets-toi en place", duree: R.transition, bloc: titreCourt, info: `Tour ${tour}/${tours}` });
             else if (tour < tours) ajout({ phase: "repos", nom: "Repos entre les tours", detail: `Tour ${tour + 1} ensuite`, duree: repos, bloc: titreCourt, info: `Fin du tour ${tour}/${tours}` });
